@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic Restaurant — orders go from the table to the kitchen, the check, and inventory</title>
+<meta name="description" content="Customers order on their phones. The kitchen gets the order, the check updates, and so does inventory. A free, open-source system for small and midsize restaurants, with a roadmap for future versions.">
+<meta property="og:title" content="Automatic Restaurant: from the table to inventory, without retyping orders">
+<meta property="og:description" content="Customers order on their phones, and the system handles the rest. Free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/restaurante-automatico/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/restaurante-automatico/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/restaurante-automatico/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/restaurante-automatico/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* só as cenas deste guia */
+.cel-c{max-width:250px;margin:14px auto;border:2px solid var(--line);border-radius:22px;padding:18px 14px;background:var(--bg)}
+.cel-c p,.col-c p,.est-c p{margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:.9rem;background:var(--card)}
+.cel-c i{float:right;font-style:normal;color:var(--amb)}.cel-c .obs{font-style:italic}.cel-c .bt{background:#FACC15;color:#1a1206;text-align:center;font-weight:700}
+.scan .feito{border-color:#22c55e!important}
+.col-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.col-c>div{border:1px dashed var(--line);border-radius:12px;padding:10px 8px;min-height:190px}.col-c p[data-at]{transform:translateX(-14px)}.col-c p.on{transform:none}
+.est-c{margin:14px 0}.est-c p{display:flex;justify-content:space-between;gap:10px}.est-c em{font-style:normal;color:var(--amb)}.est-c .lista-c,.est-c .feito{display:block}
+.questao .cartoes3{margin-top:18px}.questao figure.largo img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🍽️ Automatic Restaurant</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">The 3 parts</a><a href="#importantes">Questions</a><a href="#versoes">v1, v2 and v3</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Automatic Restaurant</span> <span class="esp">orders, kitchen, checkout, and inventory in one place</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Guests order tableside.</span> <span class="l">Cooks get it right away.</span> <span class="l"><em>The bill totals itself.</em></span></span>
+</h1>
+<p class="lead">This free system sends orders from guests’ phones to your kitchen and updates the bill and inventory. Nobody has to type the order again. You can track it all on one dashboard.</p>
+</div>
+<figure class="f2"><img alt="Automatic Restaurant banner showing a phone being used to place an order at the table" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started</a>
+<a class="btn ghost" href="#versoes">See what’s next</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free and open, with no monthly fee.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>You’ll need a computer that stays on at the restaurant and someone to set it up.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Tested on a computer from the first order through closing time. It hasn’t been used in a real restaurant yet.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Phone scanning the table’s QR code next to a plate of pasta and two lemonades" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You install the system on a computer at your restaurant. Customers order on their phones, and each order goes straight to the kitchen and automatically updates the bill and inventory.</strong> It has three parts:</p>
+<ul class="tres-j">
+<li>for customers: check-in, waitlist, ordering, and Pix payments;</li>
+<li>for restaurant staff: kitchen display, what to bring to each table, checkout, and the manager’s dashboard;</li>
+<li>behind the scenes: inventory, purchasing, suppliers, and bills to pay.</li>
+</ul>
+<p class="mut">This is version 1. Tax invoices, card payments, a dining room camera, and delivery apps are planned for versions 2 and 3.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>It’s for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Restaurant owner in a busy dining room" class="quem-img" height="507" loading="lazy" src="../assets/quem-salao.jpg" width="760"/>
+<h3>Orders get lost when your dining room fills up</h3>
+<p>The paper ticket goes missing, the table waits, and the cashier reenters the order. You want each order in one place.</p>
+<p class="usa">Use table ordering and the kitchen screen</p></article>
+<article class="pub"><img alt="Woman opening her own restaurant" class="quem-img" height="507" loading="lazy" src="../assets/quem-abrir.jpg" width="760"/>
+<h3>You’re opening a restaurant and need to pick a system</h3>
+<p>Some systems charge a monthly fee. This one is open source. You want to compare your options before signing a contract.</p>
+<p class="usa">Use the comparison and the demo</p></article>
+<article class="pub"><img alt="Restaurant owner checking the pantry" class="quem-img" height="507" loading="lazy" src="../assets/quem-estoque.jpg" width="760"/>
+<h3>You find out you’re out of an ingredient when you need it</h3>
+<p>You track inventory in a notebook and guess how much to buy. You want to know what to buy and who to buy it from.</p>
+<p class="usa">Use inventory and the shopping list</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Seating, orders, kitchen, billing, inventory, and a dashboard in one system" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>From check-in to closing time in 5 steps</h2>
+<p class="sub">Here, "You" means the restaurant owner and staff.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>The customer arrives</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>Customers scan the QR code at the door with their phones. If a table is available, the program shows them where to sit. Otherwise, it adds them to the waitlist and alerts them on their phones when a table is ready.</p></div>
+<p class="porque"><span>Why</span> The QR code at the door changes every 10 minutes. Customers can’t use an old photo to claim a table remotely.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>The customer orders</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>Shows the menu on the customer’s phone and takes their order, including requests like "no hot peppers." Friends can share a check using a 4-digit code.</p></div>
+<p class="porque"><span>Why</span> If the kitchen runs out of ingredients for a dish, the program marks it as sold out and blocks orders for it.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>The kitchen cooks and the staff serves</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>Shows the order on the kitchen screen. When it’s ready, it shows the order on the servers’ screen.</p></div>
+<div class="quem"><span class="tag">You</span><p>Cook, bring out the food, and help customers who need you.</p></div>
+<p class="porque"><span>Why</span> The program saves staff from typing in orders. Staff still take care of customers.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>The customer pays</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>Totals the check, splits it among friends, and generates a Pix payment request.</p></div>
+<div class="quem"><span class="tag">You</span><p>Confirm with your bank that the Pix payment went through and issue the tax receipt separately.</p></div>
+<p class="porque"><span>Why</span> Version 1 doesn’t yet connect to the bank or issue tax receipts.</p>
+</article>
+<article class="passo">
+<header><span class="n">5</span><h3>You close out the day</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>Shows how much money is left at the end of the day, what to order from each supplier, and which bills are coming due.</p></div>
+<div class="quem"><span class="tag">You</span><p>Count inventory, place orders, and pay bills.</p></div>
+<p class="porque"><span>Why</span> Comparing your inventory count with what the program expected shows where you’re losing stock.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The 3 parts</p>
+<h2>One order from three perspectives</h2>
+<p class="sub">The animations follow an order from Table 2: pasta with cream sauce and two lemonades. The restaurant and prices are made up for this example.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan c1" data-cena="5"><div class="ctl"><span>On the customer’s phone</span><button data-btn type="button">Pause</button></div><div class="cel-c"><b>Table 2</b><p data-at="1">🍝 Pasta with cream sauce <i>+1</i></p><p data-at="2">🥤 Lemonade <i>+2</i></p><p data-at="3" class="obs">no hot peppers</p><p data-at="4" class="bt">“Mandar para a cozinha”</p><p data-at="5" class="feito">In the kitchen queue</p></div></div>
+<div class="jl-txt">
+<p class="num">Part 1</p>
+<h3>The customer</h3>
+<p class="bom">Customers can order when they’re ready, without waiting for a server.</p>
+<p>They can browse the menu, order, check their order status, call a server, and pay. They can still talk to a server or use a printed menu. Booking ahead depends on another project of ours that we’ve only tested with a simulated system. Get In already offers reservations.</p>
+<p class="analogia"><b>Like in everyday life:</b> it’s like sending your order in a message straight to the kitchen.</p>
+<ul class="chips"><li>check-in and waitlist</li><li>orders and special requests</li><li>split checks</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan c2" data-cena="4"><div class="ctl"><span>On the restaurant’s screens</span><button data-btn type="button">Pause</button></div><div class="col-c"><div><b>Kitchen</b><p data-at="1">Table 2<br>1× Pasta<br>2× Lemonade</p></div><div><b>Dining room</b><p data-at="3">Take to Table 2</p></div><div><b>Register</b><p data-at="2">Check for Table 2<br>R$77.00</p><p data-at="4" class="feito">Pix payment verified</p></div></div></div>
+<div class="jl-txt">
+<p class="num">Part 2</p>
+<h3>The dining room</h3>
+<p class="bom">The order appears on every screen that needs it.</p>
+<p>The kitchen sees what to make, the servers see what to bring, and the cashier already has the check. The manager can see what stage each order is in, with late orders highlighted.</p>
+<p class="analogia"><b>Like in everyday life:</b> it’s like giving everyone a copy of the same order ticket and updating all the copies at once.</p>
+<ul class="chips"><li>kitchen screen</li><li>table service</li><li>manager dashboard</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan c3" data-cena="5"><div class="ctl"><span>In the pantry</span><button data-btn type="button">Pause</button></div><div class="est-c"><p data-at="1"><span>Pasta</span><em>−130 g</em></p><p data-at="2"><span>Heavy cream</span><em>−150 ml</em></p><p data-at="2"><span>Parmesan cheese</span><em>−40 g</em></p><p data-at="3"><span>Limes</span><em>−4</em></p><p data-at="4" class="lista-c"><b>Stock running low?</b><br>Limes go on the produce supplier’s list</p><p data-at="5" class="feito">Supplier invoice processed and bill created</p></div></div>
+<div class="jl-txt">
+<p class="num">Part 3</p>
+<h3>Behind the scenes</h3>
+<p class="bom">Each dish sold deducts the ingredients in its recipe from inventory.</p>
+<p>The system flags what’s running low and makes a shopping list for each supplier. It reads the supplier’s invoice, adds the items to inventory, and creates a bill to pay.</p>
+<p class="analogia"><b>Like in everyday life:</b> it’s like a list on the fridge that updates every time you make a meal.</p>
+<ul class="chips"><li>recipe for each dish</li><li>shopping by supplier</li><li>bills to pay</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>The customer</th><th>The dining room</th><th>Behind the scenes</th></tr></thead>
+<tbody>
+<tr><th>What the system handles</th><td>table check-in, waitlist, orders, and Pix payment requests</td><td>showing orders on screens, preparing checks, and flagging late orders</td><td>deducting ingredients from inventory, making shopping lists, and tracking costs</td></tr>
+<tr><th>What staff still do</th><td>put tables together and help customers</td><td>cook, serve, and verify Pix payments</td><td>count inventory, buy supplies, and pay bills</td></tr>
+<tr><th>Available systems we looked at</th><td>Get In, Tagme</td><td>Sischef, Saipos</td><td>Sischef, Omie, Conta Azul</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Key questions</p>
+<h2>Three questions to ask before you decide</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>Is it worth giving a 10% discount to guests who order on their phones?</h3>
+<p class="sub">Dropping the service charge already lowers the bill. Any extra discount comes out of the restaurant’s pocket.</p>
+<div class="duas">
+<div class="bloco">
+<h3>On a R$100 food bill</h3>
+<ul class="lista sim">
+<li><div><strong>Table service with a 10% charge</strong><span>The guest pays R$110. The restaurant gets R$100, and the staff gets R$10.</span></div></li>
+<li><div><strong>Phone ordering with no service charge</strong><span>The guest pays R$100, and the restaurant gets R$100.</span></div></li>
+<li><div><strong>No service charge and a 10% discount</strong><span>The guest pays R$90, and the restaurant gets R$90.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the system does</h3>
+<p>By default, there’s no service charge or discount. Guests get a 5% coupon for their next visit. To change those three amounts, ask your AI and restart the system.</p>
+<p>The service charge usually goes to the staff. Before dropping it, go over staff pay with your accountant.</p>
+<p>A <a href="https://saipedido.com.br/cardapio-impresso-e-obrigatorio" target="_blank" rel="noopener">Sai Pedido survey</a> lists 13 Brazilian states that require a printed or other physical menu. Check your city’s rules.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> the coupon is a way to say “come back soon” that only costs you money if the guest returns.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>Is it better to pay for a ready-made system?</h3>
+<p class="sub">Yes, if you’re opening right away. Sischef and Saipos issue tax receipts, accept card payments, and offer support.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Go with a ready-made system if…</h3>
+<ul class="lista sim">
+<li><div><strong>You’re opening this month</strong><span>Based on their websites, we’d pick Get In for reservations and the waitlist, and Sischef for everything else. Saipos is another option with published pricing.</span></div></li>
+<li><div><strong>You rely on delivery</strong><span>iFood and other delivery apps are planned for version 3.</span></div></li>
+</ul>
+<p class="medido">On December 16, 2026, the websites listed Get In at R$100 per month and Saipos at a starting price of R$240.79 per month. Sischef required a quote. We haven’t tested any of them.</p>
+</div>
+<div class="bloco">
+<h3>Use this system if…</h3>
+<ul class="lista sim">
+<li><div><strong>You want to try out phone ordering</strong><span>See if your guests like ordering on their phones before you sign a contract.</span></div></li>
+<li><div><strong>You want a system of your own</strong><span>The code is open source, so you can change whatever doesn’t work for you.</span></div></li>
+<li><div><strong>You have someone to set it up</strong><span>There’s no phone support.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> you can rent a space that’s ready to open or set up your own. Renting gets you open sooner. Setting up your own lets you do things your way.</p>
+</div>
+<div class="questao" id="versoes">
+<h3 class="q-tit"><span>3</span>What’s missing, and when is it coming?</h3>
+<p class="sub">We compared our system with the features Get In, Sischef, and Saipos advertise. Their extra features shaped our plans for versions 2 and 3. There are no release dates yet.</p>
+<figure class="largo"><img alt="Manager dashboard showing orders by stage, alerts, and tables" height="540" loading="lazy" src="../assets/painel.jpg" width="1092"/></figure>
+<p class="mut fonte">This is part of the current manager dashboard. The restaurant activity is made up, and the alerts came from a simulated camera.</p>
+<div class="cartoes3">
+<div class="bloco"><h3>Version 1 is ready</h3><ul class="chips"><li>check-in and waitlist</li><li>ordering at the table</li><li>kitchen, dining room, and checkout</li><li>cashier verifies Pix payments</li><li>inventory and purchasing</li><li>manager dashboard</li></ul></div>
+<div class="bloco"><h3>Version 2 covers sales and daily operations</h3><ul class="chips"><li>tax receipts</li><li>card and Pix payment confirmation</li><li>dining room camera</li><li>WhatsApp reminders and chatbot</li><li>surveys and campaigns</li><li>monthly financial results</li><li>offline access</li></ul></div>
+<div class="bloco"><h3>Version 3 supports growth</h3><ul class="chips"><li>iFood and other delivery apps</li><li>delivery drivers and routes</li><li>kiosk, tablet, and scale</li><li>event sales</li><li>multiple locations</li><li>bank reconciliation</li></ul></div>
+</div>
+<div class="duas" style="margin-top:20px">
+<div class="bloco">
+<h3>The version 2 camera</h3>
+<p>It will alert the manager when guests sit down at a table, when everyone leaves the table, or when someone raises a hand for service. The alerts already work with a simulated camera. Connecting a real camera is still pending.</p>
+</div>
+<div class="bloco">
+<h3>Camera limits</h3>
+<p>The camera won’t recognize faces or open or close checks. The system won’t record footage. The restaurant needs to post a sign letting guests know about the camera.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> the camera is like a coworker who keeps an eye on the dining room and says, “Table 5 needs someone.” A staff member goes over to help.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you install</p>
+<h2>What you need and what the system doesn’t promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>What you need</h3>
+<ul class="lista sim">
+<li><div><strong>A computer you can leave running at the restaurant.</strong><span>The system was tested only on Linux. It runs on Python, which is free. Your AI can check for Python and install it with your approval.</span></div></li>
+<li><div><strong>Claude Code or Codex.</strong><span>These AI tools can install programs and edit files on your computer. Check each tool’s website to see if you need a paid subscription.</span></div></li>
+<li><div><strong>Someone to put the system online securely.</strong><span>This lets customers open the page on their phones. You may have to pay for hosting and a web address.</span></div></li>
+<li><div><strong>Recipes with ingredient amounts in grams.</strong><span>The system needs those amounts to deduct the right quantities from inventory.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit doesn’t promise</h3>
+<ul class="lista">
+<li><div><strong>Official tax receipts.</strong><span>Use a separate tool to issue them until version 2.</span></div></li>
+<li><div><strong>Automatic Pix payment confirmation.</strong><span>The cashier checks the bank account to confirm payment.</span></div></li>
+<li><div><strong>Running without staff.</strong><span>Someone still needs to cook, serve the food, and help customers who don’t use a phone.</span></div></li>
+<li><div><strong>Screens in other languages.</strong><span>The screens are available only in Portuguese, and payments use Pix, Brazil’s payment system.</span></div></li>
+<li><div><strong>Proven results in a real restaurant.</strong><span>The system has only been tested on a computer. Run a practice night before opening to the public.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>To get started, paste this prompt into your AI</h2>
+<ol class="tres">
+<li><p>Install <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> or <a href="https://openai.com/codex/" target="_blank" rel="noopener">Codex</a> on your computer. Create an empty folder, open the program in that folder, and paste the prompt below. First time using it? Send this page to whoever helps you with your computer.</p></li>
+<li><p>Read the explanation and say yes. The AI starts the demo with a fictional restaurant and shows you each screen.</p></li>
+<li><p>If it’s a good fit, answer the questions about your tables, dishes, recipes, and suppliers. Then hold a practice night with your team.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>This prompt is for the AI. Just copy it.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">Read the repository https://github.com/inematds/restaurante-automatico (README, docs/PLANO.md, docs/VERSOES.md, and docs/CONFIGURAR.md). Explain in plain language what the program does, what it can’t do, and whether it’s a good fit for my restaurant. Wait for me to say yes before installing or changing anything. Once I say yes, download it to one of my folders, run the tests, start the demo, and show me each screen. Then ask me about my tables, dishes, recipes, and suppliers, and walk me through the setup.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Just want to see how it works without installing it?</h3><p class="mut">See <a href="#jeitos">the 3 parts</a> and <a href="#versoes">the 3 versions</a> on this page.</p></div>
+<div class="bloco"><h3>Where can you download it?</h3><p class="mut">There’s no one-click installer. Your AI helps you install it. The repository is at <a href="https://github.com/inematds/restaurante-automatico" target="_blank" rel="noopener">github.com/inematds/restaurante-automatico</a>.</p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">You’ll find the commands and files in the <a href="https://github.com/inematds/restaurante-automatico/blob/main/README.en.md" target="_blank" rel="noopener">README</a>. To build it from scratch, see the <a href="https://github.com/inematds/restaurante-automatico/blob/main/PLAYBOOK.en.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+</div>
+</div></div></section>
+
+<section id="video" data-gv-secao hidden><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>See the project in action</h2>
+
+<!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+
+
+<!-- VIDEOS:FIM -->
+</div></section>
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>What we checked and when</h2>
+<div class="numeros">
+<div class="numero"><b>51 out of 51</b><span>automated tests passed on December 17, 2026. One checks what happens when two phones try to order the last serving.</span></div>
+<div class="numero"><b>2 workflows</b><span>tested from start to finish in a browser on desktop and mobile: the guest experience from arrival to checkout, and the manager dashboard with a simulated camera.</span></div>
+<div class="numero"><b>3 paid systems</b><span>compared using their official websites on December 16, 2026. We found no mention of a dining room camera on any of them.</span></div>
+</div>
+<p class="sub fonte">Sources: <a href="https://restaurante.getinapp.com.br/" target="_blank" rel="noopener">Get In</a>, <a href="https://sischef.com/planos" target="_blank" rel="noopener">Sischef</a>, <a href="https://saipos.com/planos-e-precos" target="_blank" rel="noopener">Saipos</a>, and the project's test folder.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you get started</h2>
+<div class="faq">
+<details><summary>Do I need to know how to code?</summary><p>The AI walks you through setup so you can try the demo. To use the system with customers, have someone manage the computer and the web address.</p></details>
+<details><summary>Does it cost anything?</summary><p>The system is free. You may pay for a server, a web address, an invoicing service, and a subscription to the AI that helps you set up the system.</p></details>
+<details><summary>What if a customer doesn’t use a phone?</summary><p>Staff open the table and enter the order on the “Salão” screen. The order follows the same steps.</p></details>
+<details><summary>Does the customer need to download an app?</summary><p>No. The QR code opens a page in the customer’s phone browser.</p></details>
+<details><summary>Can we keep the 10% service charge?</summary><p>Yes. You can set the service charge in the settings, and customers can remove it from their bill.</p></details>
+<details><summary>Does it work with reservations?</summary><p>It connects to another project of ours, <a href="https://inematds.github.io/reserva-restaurante/guia/en/" target="_blank" rel="noopener">Reserva Restaurante</a>. We only tested the connection with a simulated system.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>How many times does your restaurant write down the same order today?</h2>
+<p>The guide and the system are both free to use online at inema.club.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="https://github.com/inematds/restaurante-automatico/blob/main/PLAYBOOK.en.md" target="_blank" rel="noopener">Build from scratch (playbook)</a><span> · </span><a href="https://github.com/inematds/restaurante-automatico" target="_blank" rel="noopener">The project on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Automatic Restaurant · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/restaurante-automatico" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='restaurante-automatico-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

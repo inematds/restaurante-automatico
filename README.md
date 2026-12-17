@@ -47,6 +47,8 @@ Para usar com os seus dados:
 
 Campos e variáveis: [docs/CONFIGURAR.md](docs/CONFIGURAR.md).
 
+As senhas estão em `dados/restaurante.json`: `token_equipe` abre Porta, Cozinha, Salão e Caixa; `token_gestao` abre tudo.
+
 | Tela | Endereço | Quem usa |
 |---|---|---|
 | Porta | `/porta` | Um tablet na entrada mostra o QR, que muda a cada 10 minutos |
@@ -78,19 +80,19 @@ Nenhum passo usa IA paga ou serviço pago. A IA só ajuda a instalar e a preench
 ## Testes
 
 ```sh
-python3 -m unittest                      # 50 testes
+python3 -m unittest                      # 51 testes
 ```
 
 Cobrem entrada, fila, código da mesa, pedido, estoque que acaba, dois celulares no último prato, Pix repetido e a mais, cupom, nota do fornecedor, fechamento do dia, permissões, painel e avisos da câmera. A leitura do QR e o recorte da imagem só rodam se houver OpenCV; sem ele, são pulados.
 
-Dois percursos no navegador usam o Playwright:
+Dois percursos no navegador usam o [Playwright](https://playwright.dev). Se ele não estiver nesta pasta, aponte com `PLAYWRIGHT=/caminho/node_modules/playwright`:
 
 ```sh
 node tests/navegador.mjs http://127.0.0.1:8090 TROQUE-gestao pasta-dos-prints
 node tests/painel.mjs    http://127.0.0.1:8090 TROQUE-gestao TROQUE-camera pasta-dos-prints
 ```
 
-O segundo precisa de uma demonstração com tempos de câmera curtos (`chegou_seg` 3, `vazia_min` 0.08, `mao_seg` 1) e dos prints do primeiro.
+Rode cada um numa demonstração recém-ligada. O segundo usa os prints do primeiro e precisa de tempos de câmera curtos: copie `exemplos/restaurante.json` para uma pasta, mude `chegou_seg` para 3, `vazia_min` para 0.08 e `mao_seg` para 1, e ligue com `./restaurante demo --dados <pasta>`.
 
 ## O que a versão 1 não faz
 
@@ -100,11 +102,12 @@ O segundo precisa de uma demonstração com tempos de câmera curtos (`chegou_se
 - **A câmera ainda não vê.** As regras e os avisos existem e foram testados com uma câmera simulada. Falta ligar o detector de pessoas.
 - **Os avisos do Painel tocam só com a página aberta.**
 - A ligação com o [reserva-restaurante](https://github.com/inematds/reserva-restaurante) foi testada só com um servidor simulado.
-- Não foi usado num restaurante de verdade.
+- As telas estão só em português, e o pagamento é o Pix, do Brasil.
+- Não foi testado em Windows nem usado num restaurante de verdade.
 
 ## Segurança
 
-Escuta só na própria máquina. Para os celulares, ponha HTTPS na frente. Há uma senha para a equipe e outra para a gestão; a câmera tem uma chave que só serve para ela. A cozinha e o cliente não veem custo nem estoque.
+Escuta só na própria máquina. Para os celulares, veja [Abrir para os celulares](docs/CONFIGURAR.md#abrir-para-os-celulares). Há uma senha para a equipe e outra para a gestão; a câmera tem uma chave que só serve para ela. O cliente não recebe custo nem estoque; o cardápio informa só quantas porções ainda dá para pedir, até 50.
 
 ## Licença
 

@@ -145,6 +145,11 @@ class Restaurante(AoVivo):
                 self.exe('DELETE FROM ficha WHERE prato_id=?', p['id'])
                 for insumo, qtd in p['ficha'].items():
                     self.exe('INSERT INTO ficha VALUES(?,?,?)', p['id'], insumo, qtd)
+            # o que saiu do JSON sai da casa; com mesa aberta, espera a próxima vez que ligar
+            if not self.um('SELECT id FROM estadias WHERE fechada_em IS NULL'):
+                for tabela, campo in (('mesas', 'id'), ('pratos', 'id'), ('ficha', 'prato_id'), ('insumos', 'id'), ('fornecedores', 'id')):
+                    ids = [x['id'] for x in c['pratos' if tabela == 'ficha' else tabela]]
+                    self.exe(f"DELETE FROM {tabela} WHERE {campo} NOT IN ({','.join('?' * len(ids))})", *ids)
 
     # ---------- fase 1: entrada ----------
     def chave_porta(self, desvio=0):
@@ -300,7 +305,7 @@ class Restaurante(AoVivo):
         pratos = self.todos('SELECT * FROM pratos WHERE ativo=1 ORDER BY rowid')
         for p in pratos:
             partes = self.todos('SELECT f.qtd, i.estoque FROM ficha f JOIN insumos i ON i.id=f.insumo_id WHERE prato_id=?', p['id'])
-            p['disponivel'] = int(min((x['estoque'] / x['qtd'] + 1e-9 for x in partes), default=999))
+            p['disponivel'] = int(min([50] + [x['estoque'] / x['qtd'] + 1e-9 for x in partes]))
         return [{k: p[k] for k in ('id', 'nome', 'descricao', 'categoria', 'preco', 'minutos', 'emoji', 'disponivel')} for p in pratos]
 
     def pedir(self, chave, itens, origem='qr', estadia_id=None):

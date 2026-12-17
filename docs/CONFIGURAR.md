@@ -15,7 +15,7 @@ Tudo fica em `dados/restaurante.json`, criado pelo `./restaurante iniciar`. Dinh
 | `mesas`, `fornecedores`, `insumos`, `pratos` | O cadastro. Em `pratos`, `ficha` é a receita: quanto cada prato gasta de cada insumo |
 | `camera` | **Versão 2, em preparo.** Apague o bloco se não for usar |
 
-O cadastro é lido ao ligar: preço e receita mudam, mas o estoque guardado nunca é sobrescrito.
+O cadastro é lido ao ligar. Nome, preço e receita mudam; mesa, prato, insumo e fornecedor apagados saem, desde que não haja mesa aberta. O estoque e o custo do insumo valem só na primeira vez: depois, mudam pela nota do fornecedor, pela contagem e pelas vendas.
 
 ## Variáveis de ambiente (opcionais)
 
@@ -26,7 +26,15 @@ O cadastro é lido ao ligar: preço e receita mudam, mas o estoque guardado nunc
 
 ## Abrir para os celulares
 
-O sistema escuta só na própria máquina. Para os celulares abrirem, ponha um servidor com HTTPS na frente e diga o endereço:
+**No ensaio, na rede da casa.** Descubra o endereço do computador na rede (`hostname -I` no Linux) e ligue assim, trocando o número pelo seu:
+
+```sh
+./restaurante servir --dados dados --host 0.0.0.0 --publico http://192.168.0.10:8090
+```
+
+O celular precisa estar no mesmo Wi-Fi. Nesse modo a conversa não é cifrada: use só para ensaiar.
+
+**Com clientes.** Use HTTPS, o cadeado do navegador. Quem cuida do seu computador põe um programa na frente (Caddy, Nginx ou um túnel) que recebe o endereço com cadeado e entrega em `http://127.0.0.1:8090`. Essa parte depende do seu servidor e não vem pronta aqui. Depois:
 
 ```sh
 ./restaurante servir --dados dados --publico https://pedidos.suacasa.com.br

@@ -38,7 +38,7 @@ src/demo.py              movimento inventado
 web/                     uma tela por arquivo (.html + .js) e app.css
 camera/                  versão 2: regras, simulador e leitura da câmera
 exemplos/restaurante.json   casa de exemplo
-tests/                   50 testes e 2 percursos no navegador
+tests/                   51 testes e 2 percursos no navegador
 ```
 
 ## 4. Os passos
@@ -53,7 +53,7 @@ Objetivo: começar com o alvo definido. Quem faz: 🧠 você.
 git clone https://github.com/inematds/restaurante-automatico modelo
 mkdir meu-restaurante && cd meu-restaurante && git init
 mkdir src web camera
-cp -r ../modelo/tests ../modelo/exemplos ../modelo/VERSION .
+cp -r ../modelo/tests ../modelo/exemplos ../modelo/VERSION ../modelo/.gitignore .
 touch src/__init__.py
 ```
 
@@ -69,7 +69,9 @@ pix.py: copia_e_cola(chave, nome, cidade, centavos, txid) no formato BR Code est
 qr.py: svg(texto) que devolve um QR em SVG, modo byte, correção M, versões 1 a 10; texto longo demais dá ValueError.
 ```
 
-Arquivos prontos: `modelo/src/pix.py` (30 linhas) e `modelo/src/qr.py` (162 linhas).
+BR Code é o formato do texto do Pix, e crc16 é o código de conferência no fim dele. Correção M é quanto do QR pode estar sujo e ainda ser lido.
+
+Arquivos prontos: `cp ../modelo/src/pix.py ../modelo/src/qr.py src/`
 
 Conferência: `python3 -c "from src import pix; print(pix.crc16('123456789'))"` → `29B1`
 
@@ -86,7 +88,9 @@ a hora vem de um relógio passado por fora, para os testes andarem no tempo; a c
 Não altere os testes. Rode os testes até passar.
 ```
 
-Arquivos prontos: `modelo/src/base.py`, `modelo/src/reservas.py` e `modelo/src/salao_ao_vivo.py`. O trecho que mais importa é a transação:
+Arquivos prontos: `cp ../modelo/src/base.py ../modelo/src/reservas.py ../modelo/src/salao_ao_vivo.py src/`
+
+O trecho que mais importa é a transação, que grava tudo ou não grava nada:
 
 ```python
 self.db.execute('BEGIN IMMEDIATE')
@@ -98,7 +102,7 @@ except BaseException:
 self.db.execute('COMMIT')
 ```
 
-Conferência: `python3 -m unittest tests.test_cliente tests.test_bastidores` → `Ran 25 tests` e `OK`
+Conferência: `python3 -m unittest tests.test_cliente tests.test_bastidores` → `Ran 26 tests` e `OK`
 
 ### Passo 4. O servidor e as telas
 
@@ -112,7 +116,9 @@ nunca vão para o cliente; botão trava enquanto envia; a tela não se redesenha
 Não altere os testes. Rode os testes até passar.
 ```
 
-Arquivos prontos: `modelo/src/servidor.py` e a pasta `modelo/web`.
+`textContent` escreve texto puro na página, para ninguém injetar código pelo nome ou pela observação.
+
+Arquivos prontos: `cp ../modelo/src/servidor.py src/ && cp ../modelo/web/* web/`
 
 Conferência: `python3 -m unittest tests.test_servidor` → `Ran 9 tests` e `OK`
 
@@ -126,9 +132,9 @@ Leia tests/test_camera.py. Escreva camera/regras.py (quais pessoas são de cada 
 Não baixe nem carregue modelo: o detector entra por fora.
 ```
 
-Arquivos prontos: a pasta `modelo/camera`.
+Arquivos prontos: `cp ../modelo/camera/*.py camera/`
 
-Conferência: `python3 -m unittest` → `Ran 50 tests` e `OK` (com `skipped=2` se não houver OpenCV)
+Conferência: `python3 -m unittest` → `Ran 51 tests` e `OK` (com `skipped=2` se não houver OpenCV)
 
 ### Passo 6. O comando e a demonstração
 
@@ -139,9 +145,11 @@ Escreva o executável "restaurante" com os comandos iniciar, servir, demo e back
 usando as mesmas regras. iniciar gera senhas novas e não sobrescreve; servir recusa as senhas de exemplo.
 ```
 
-Arquivos prontos: `modelo/restaurante` e `modelo/src/demo.py`.
+Arquivos prontos: `cp ../modelo/restaurante . && cp ../modelo/src/demo.py src/`
 
-Conferência: `./restaurante iniciar --dados dados` → `Criado dados/restaurante.json. …`
+Conferência 1: `./restaurante demo` → `Cantina Exemplo no ar em http://127.0.0.1:8090`. Abra `/painel` nesse endereço, com a senha `TROQUE-gestao`, e veja três pedidos em aberto. Pare com Ctrl+C.
+
+Conferência 2: `./restaurante iniciar --dados dados` → `Criado dados/restaurante.json. …`
 
 ### Passo 7. Os seus dados
 
@@ -152,9 +160,31 @@ Leia exemplos/restaurante.json e me pergunte, uma coisa por vez: as mesas e os l
 prato em gramas, os fornecedores e a chave Pix. Escreva em dados/restaurante.json. Não invente nenhum valor.
 ```
 
-Conferência: `./restaurante servir --dados dados` → `<nome da sua casa> no ar em http://127.0.0.1:8090`
+Troque tudo **antes** de ligar pela primeira vez. As quantidades e os custos do estoque só são lidos nessa primeira vez.
 
-### Passo 8. Uma noite de ensaio
+Conferência: `./restaurante servir --dados dados` → `<nome da sua casa> no ar em http://127.0.0.1:8090`. Se aparecer "Cantina Exemplo", o arquivo não foi trocado.
+
+As telas pedem senha. Ela está em `dados/restaurante.json`:
+
+| Senha | Telas |
+|---|---|
+| `token_equipe` | `/porta`, `/cozinha`, `/salao`, `/caixa` |
+| `token_gestao` | as mesmas, mais `/painel`, `/gestao` e `/qrcodes` |
+
+### Passo 8. O celular enxergar o sistema
+
+Objetivo: abrir no celular, pelo Wi-Fi da casa. Quem faz: 🧠 você.
+
+```sh
+hostname -I          # mostra o endereço do computador, por exemplo 192.168.0.10
+./restaurante servir --dados dados --host 0.0.0.0 --publico http://192.168.0.10:8090
+```
+
+Troque `192.168.0.10` pelo seu endereço. Serve só para ensaiar: sem HTTPS (o cadeado do navegador), a conversa não é cifrada. Para receber clientes, leia [Abrir para os celulares](docs/CONFIGURAR.md#abrir-para-os-celulares).
+
+Conferência: no celular, no mesmo Wi-Fi, `http://192.168.0.10:8090` mostra o nome da sua casa. Não abriu? O computador pode ter um bloqueio de rede (firewall) na porta 8090.
+
+### Passo 9. Uma noite de ensaio
 
 Objetivo: achar o que não serve antes do cliente. Quem faz: 🧠 você e a equipe. Entre pelo QR da porta com dois celulares, peça, cozinhe, leve, pague e libere a mesa. Anote onde alguém travou.
 
@@ -168,9 +198,9 @@ Cópia diária às 4 h, pelo `crontab -e`:
 0 4 * * * cd $HOME/meu-restaurante && ./restaurante backup --dados dados --saida copias/$(date +\%F) >> copias.log 2>&1
 ```
 
-Rodou? `tail -1 copias.log` mostra `Cópia em copias/…`. Para parar, apague a linha do `crontab`.
+Rodou? `tail -1 copias.log` mostra `Cópia em copias/…`. Para parar, apague a linha do `crontab`. Para restaurar, desligue o sistema e copie os dois arquivos da cópia (`restaurante.json` e `restaurante.sqlite3`) para uma pasta nova, usada no lugar de `dados`. Faça a primeira cópia só depois de ligar o sistema uma vez.
 
-Para o sistema ligar junto com o computador, peça à sua IA um serviço do systemd (Linux) com o comando do passo 7. Este repositório não traz esse serviço pronto.
+Para o sistema ligar junto com o computador, peça à sua IA um serviço do systemd, o programa do Linux que liga outros sozinho, com o comando do passo 7. Este repositório não traz esse serviço pronto.
 
 ## 6. Quando der errado
 
@@ -180,7 +210,9 @@ Para o sistema ligar junto com o computador, peça à sua IA um serviço do syst
 | A palavra `null` na tela | Pedaço opcional escrito como texto | Use a função `trocar` de `web/app.js` |
 | Alarme de mesa ocupada na limpeza | A câmera não distingue equipe de cliente | Gente em mesa a limpar não gera aviso |
 | `Troque token_equipe…` ao servir | Senhas de exemplo | Use `./restaurante iniciar` |
-| Celular não abre o endereço | O sistema escuta só na própria máquina | Ponha HTTPS na frente e use `--publico` |
+| Celular não abre o endereço | O sistema escuta só na própria máquina | Passo 8 |
+| `Address already in use` | Outro programa usa a porta 8090 | Ligue com `--porta 8091` |
+| Mesa ou prato antigo continua na tela | Foi apagado do cadastro com mesa aberta | Feche as mesas e religue |
 
 Lista completa: [FALHAS.md](FALHAS.md).
 

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurante automático — el pedido sale de la mesa y llega a la cocina, a la cuenta y al inventario</title>
+<meta name="description" content="El cliente hace su pedido desde el celular. El sistema lo envía a la cocina y actualiza la cuenta y el inventario. Es gratis y abierto, pensado para restaurantes pequeños o medianos. Incluye el plan de las próximas versiones.">
+<meta property="og:title" content="Restaurante automático: de la mesa al inventario, sin volver a escribir el pedido">
+<meta property="og:description" content="El cliente hace su pedido desde el celular y el sistema se encarga del resto. Gratis en inema.club.">
+<meta property="og:image" content="https://inematds.github.io/restaurante-automatico/guia/assets/banner-es.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/restaurante-automatico/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/restaurante-automatico/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/restaurante-automatico/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* só as cenas deste guia */
+.cel-c{max-width:250px;margin:14px auto;border:2px solid var(--line);border-radius:22px;padding:18px 14px;background:var(--bg)}
+.cel-c p,.col-c p,.est-c p{margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:.9rem;background:var(--card)}
+.cel-c i{float:right;font-style:normal;color:var(--amb)}.cel-c .obs{font-style:italic}.cel-c .bt{background:#FACC15;color:#1a1206;text-align:center;font-weight:700}
+.scan .feito{border-color:#22c55e!important}
+.col-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.col-c>div{border:1px dashed var(--line);border-radius:12px;padding:10px 8px;min-height:190px}.col-c p[data-at]{transform:translateX(-14px)}.col-c p.on{transform:none}
+.est-c{margin:14px 0}.est-c p{display:flex;justify-content:space-between;gap:10px}.est-c em{font-style:normal;color:var(--amb)}.est-c .lista-c,.est-c .feito{display:block}
+.questao .cartoes3{margin-top:18px}.questao figure.largo img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🍽️ Restaurante automático</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Secciones"><a href="#jeitos">Las 3 partes</a><a href="#importantes">Preguntas</a><a href="#versoes">v1, v2 y v3</a><a href="#comecar">En la práctica</a><a href="#prova">Medido</a></nav>
+  <span class="lang" aria-label="Idioma"><a href="../">PT</a><a href="../en/">EN</a><a class="on" aria-current="true" href="./">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Restaurante automático</span> <span class="esp">pedidos, cocina, caja e inventario en un solo lugar</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">El cliente pide en la mesa.</span> <span class="l">La cocina lo recibe ya.</span> <span class="l"><em>La cuenta se hace sola.</em></span></span>
+</h1>
+<p class="lead">Este sistema gratuito envía el pedido desde el celular del cliente a la cocina y actualiza la cuenta y el inventario. Nadie tiene que volver a escribirlo. Puedes seguir todo desde un panel.</p>
+</div>
+<figure class="f2"><img alt="Banner de Restaurante automático que muestra cómo hacer un pedido desde el celular en la mesa" height="788" src="../assets/banner-es.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copiar la instrucción y empezar</a>
+<a class="btn ghost" href="#versoes">Ver qué sigue</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Gratis y abierto, sin cuotas mensuales.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Necesitas una computadora encendida en el local y alguien que instale el sistema.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Se probó en una computadora, desde que entra el pedido hasta el cierre del día. Aún no se ha usado en un restaurante real.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Celular que escanea el código QR de la mesa, junto a un plato de pasta y dos limonadas" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">En una frase</p>
+<p class="frase"><strong>Instalas el sistema en una computadora del restaurante. El cliente hace su pedido desde el celular y el sistema lo envía a la cocina y actualiza la cuenta y el inventario.</strong> Tiene tres partes:</p>
+<ul class="tres-j">
+<li>para el cliente: entrada, fila, pedido y pago con Pix;</li>
+<li>para el salón: pantalla de cocina, qué llevar a la mesa, caja y panel del gerente;</li>
+<li>para la administración: inventario, compras, proveedores y cuentas por pagar.</li>
+</ul>
+<p class="mut">Esta es la versión 1. La facturación, los pagos con tarjeta, la cámara en el salón y las aplicaciones de entrega están previstos para las versiones 2 y 3.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Para quién</p>
+<h2>Es para ti si…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Dueño de un restaurante con el comedor lleno" class="quem-img" height="507" loading="lazy" src="../assets/quem-salao.jpg" width="760"/>
+<h3>Se llena el comedor y se pierde el pedido</h3>
+<p>El papel se pierde, la mesa espera y en caja vuelven a teclear todo. Quieres tener el pedido en un solo lugar.</p>
+<p class="usa">Usa el pedido desde la mesa y la pantalla de la cocina</p></article>
+<article class="pub"><img alt="Mujer abriendo su propio restaurante" class="quem-img" height="507" loading="lazy" src="../assets/quem-abrir.jpg" width="760"/>
+<h3>Vas a abrir un restaurante y no sabes qué sistema usar</h3>
+<p>Hay sistemas que cobran cada mes y también está este, que es abierto. Quieres comparar antes de firmar un contrato.</p>
+<p class="usa">Usa la comparación y la demostración</p></article>
+<article class="pub"><img alt="Dueña de un restaurante revisando la despensa" class="quem-img" height="507" loading="lazy" src="../assets/quem-estoque.jpg" width="760"/>
+<h3>Te das cuenta de que falta un ingrediente justo al preparar el plato</h3>
+<p>Llevas el inventario en un cuaderno y compras a ojo. Quieres saber qué comprar y a quién comprárselo.</p>
+<p class="usa">Usa el inventario y la lista de compras</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Entrada, pedidos, cocina, cuenta, inventario y panel en un solo sistema" height="788" loading="lazy" src="../assets/banner-grade-es.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">Cómo funciona</p>
+<h2>De la entrada al cierre del día en 5 pasos</h2>
+<p class="sub">Aquí, «Tú» se refiere a quien administra el restaurante y a su equipo.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>El cliente entra</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>Cuando el cliente escanea el QR de la entrada con su celular, le indica qué mesa está disponible. Si todas están ocupadas, lo pone en la fila y le avisa en el celular cuando le toca.</p></div>
+<p class="porque"><span>Por qué</span> El QR de la entrada cambia cada 10 minutos. Así, nadie puede ocupar una mesa a distancia con una foto vieja.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>El cliente hace su pedido</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>Muestra el menú en el celular y recibe el pedido con indicaciones como «sin picante». Los amigos usan un código de 4 dígitos para compartir la cuenta.</p></div>
+<p class="porque"><span>Por qué</span> Si se acaban los ingredientes de un plato, aparece como agotado y nadie puede pedirlo.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>La cocina prepara el pedido y el equipo lo sirve</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>Muestra el pedido en la pantalla de la cocina. Cuando está listo, aparece en la pantalla del salón.</p></div>
+<div class="quem"><span class="tag">Tú</span><p>Cocinas, sirves el plato y atiendes a quien te llame.</p></div>
+<p class="porque"><span>Por qué</span> El pedido llega directo a la cocina. El equipo se sigue encargando de atender a los clientes.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>El cliente paga</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>Prepara la cuenta, la divide entre los amigos y genera el pago por Pix.</p></div>
+<div class="quem"><span class="tag">Tú</span><p>Verificas en el banco que llegó el pago por Pix y emites la factura fiscal por separado.</p></div>
+<p class="porque"><span>Por qué</span> La versión 1 todavía no se conecta al banco ni emite facturas fiscales.</p>
+</article>
+<article class="passo">
+<header><span class="n">5</span><h3>Cierras el día</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>Muestra cuánto quedó al cierre del día, qué falta comprarle a cada proveedor y qué cuentas están por vencer.</p></div>
+<div class="quem"><span class="tag">Tú</span><p>Cuentas lo que hay en el inventario, haces las compras y pagas las cuentas.</p></div>
+<p class="porque"><span>Por qué</span> Al comparar lo que contaste con lo que el programa esperaba encontrar, puedes ver dónde hay pérdidas.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">Las 3 partes</p>
+<h2>El mismo pedido desde tres puntos de vista</h2>
+<p class="sub">Las animaciones muestran cómo avanza el pedido de la Mesa 2: una pasta a la crema y dos limonadas. El restaurante y los precios son de ejemplo.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan c1" data-cena="5"><div class="ctl"><span>En el celular del cliente</span><button data-btn type="button">Pausar</button></div><div class="cel-c"><b>Mesa 2</b><p data-at="1">🍝 Pasta a la crema <i>+1</i></p><p data-at="2">🥤 Limonada <i>+2</i></p><p data-at="3" class="obs">sin pimienta</p><p data-at="4" class="bt">Enviar a la cocina</p><p data-at="5" class="feito">En la fila de la cocina</p></div></div>
+<div class="jl-txt">
+<p class="num">Parte 1</p>
+<h3>El cliente</h3>
+<p class="bom">Pide cuando quiere, sin esperar a que pase alguien.</p>
+<p>Puede ver el menú, hacer su pedido, seguir el estado de su plato, llamar al personal y pagar. Si prefiere hablar con alguien o usar el menú impreso, también puede hacerlo. Las reservas dependen de otro proyecto nuestro que solo probamos con un sistema simulado. Get In ya ofrece reservas.</p>
+<p class="analogia"><b>Como en el día a día:</b> el pedido se convierte en un mensaje que llega directo a quien cocina.</p>
+<ul class="chips"><li>entrada y fila</li><li>pedido e indicaciones</li><li>cuenta dividida</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan c2" data-cena="4"><div class="ctl"><span>En las pantallas del restaurante</span><button data-btn type="button">Pausar</button></div><div class="col-c"><div><b>Cocina</b><p data-at="1">Mesa 2<br>1× Pasta<br>2× Limonada</p></div><div><b>Salón</b><p data-at="3">Llevar a la Mesa 2</p></div><div><b>Caja</b><p data-at="2">Cuenta de la Mesa 2<br>R$ 77,00</p><p data-at="4" class="feito">Pix verificado</p></div></div></div>
+<div class="jl-txt">
+<p class="num">Parte 2</p>
+<h3>El salón</h3>
+<p class="bom">El pedido aparece en cada pantalla donde hace falta.</p>
+<p>La cocina ve qué preparar, el salón ve qué servir y la caja ya tiene la cuenta. El gerente ve en qué etapa está cada pedido y cuáles van con retraso.</p>
+<p class="analogia"><b>Como en el día a día:</b> es como una comanda cuyas copias se actualizan al mismo tiempo.</p>
+<ul class="chips"><li>pantalla de la cocina</li><li>llevar a la mesa</li><li>panel del gerente</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan c3" data-cena="5"><div class="ctl"><span>En la despensa</span><button data-btn type="button">Pausar</button></div><div class="est-c"><p data-at="1"><span>Pasta</span><em>−130 g</em></p><p data-at="2"><span>Crema de leche</span><em>−150 ml</em></p><p data-at="2"><span>Queso parmesano</span><em>−40 g</em></p><p data-at="3"><span>Limón</span><em>−4</em></p><p data-at="4" class="lista-c"><b>¿Llegó al mínimo?</b><br>El limón pasa a la lista de frutas y verduras</p><p data-at="5" class="feito">Factura del proveedor procesada y cuenta por pagar registrada</p></div></div>
+<div class="jl-txt">
+<p class="num">Parte 3</p>
+<h3>Lo que pasa detrás</h3>
+<p class="bom">Con cada plato vendido, el sistema descuenta del inventario los ingredientes de la receta.</p>
+<p>El sistema avisa qué se está acabando y arma una lista de compras por proveedor. Al leer la factura del proveedor, suma los ingredientes recibidos al inventario y registra la cuenta por pagar.</p>
+<p class="analogia"><b>Como en el día a día:</b> es como la lista del refrigerador que se actualiza con cada plato.</p>
+<ul class="chips"><li>receta de cada plato</li><li>compras por proveedor</li><li>cuentas por pagar</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>El cliente</th><th>El salón</th><th>Lo que pasa detrás</th></tr></thead>
+<tbody>
+<tr><th>Funciona solo</th><td>mesa, fila, pedido y generación del Pix</td><td>pedido en las pantallas, cuenta y retrasos</td><td>descuento del inventario, lista de compras y costo</td></tr>
+<tr><th>Lo hace el personal</th><td>juntar mesas y ayudar a quien lo necesite</td><td>cocinar, servir y verificar el Pix</td><td>contar, comprar y pagar</td></tr>
+<tr><th>Sistemas disponibles que revisamos</th><td>Get In, Tagme</td><td>Sischef, Saipos</td><td>Sischef, Omie, Conta Azul</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Preguntas importantes</p>
+<h2>Tres preguntas antes de decidir</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>¿Vale la pena dar un 10% de descuento a quien pide desde el celular?</h3>
+<p class="sub">Quitar el cargo por servicio ya reduce la cuenta. Si además das un descuento, lo absorbe el restaurante.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Con una cuenta de R$ 100 en comida</h3>
+<ul class="lista sim">
+<li><div><strong>Con un 10% de cargo por servicio</strong><span>el cliente paga R$ 110. El restaurante recibe R$ 100 y el equipo recibe R$ 10.</span></div></li>
+<li><div><strong>Desde el celular, sin cargo por servicio</strong><span>el cliente paga R$ 100 y el restaurante recibe R$ 100.</span></div></li>
+<li><div><strong>Sin cargo por servicio y con un 10% de descuento</strong><span>el cliente paga R$ 90 y el restaurante recibe R$ 90.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Qué hace el sistema</h3>
+<p>Viene sin cargo por servicio ni descuento y ofrece un cupón del 5% para la próxima visita. Para cambiar los tres valores, pídeselo a tu IA y reinicia el sistema.</p>
+<p>El cargo por servicio suele ser parte de los ingresos del equipo. Antes de quitarlo, revisa con tu contador cuánto cobraría el equipo.</p>
+<p>Un <a href="https://saipedido.com.br/cardapio-impresso-e-obrigatorio" target="_blank" rel="noopener">informe de Sai Pedido</a> enumera 13 estados que exigen un menú impreso o en otro formato físico. Consulta la norma de tu ciudad.</p>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día:</b> el cupón es una forma de decir «vuelve pronto» que solo te cuesta si el cliente vuelve.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>¿Conviene contratar un sistema listo para usar?</h3>
+<p class="sub">Si necesitas abrir el restaurante ya, sí. Sischef y Saipos emiten facturas fiscales, aceptan pagos con tarjeta y ofrecen soporte técnico.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Contrata uno listo para usar si…</h3>
+<ul class="lista sim">
+<li><div><strong>Abres este mes</strong><span>por lo que vimos en sus páginas, elegiríamos Get In para las reservas y la fila, y Sischef para el resto. Saipos es la alternativa que publica su precio.</span></div></li>
+<li><div><strong>Tu negocio depende de las entregas a domicilio</strong><span>iFood y las demás aplicaciones llegan en la versión 3.</span></div></li>
+</ul>
+<p class="medido">El 16 de diciembre de 2026, Get In indicaba R$ 100 al mes y Saipos ofrecía un plan mensual desde R$ 240,79. En Sischef había que consultar el precio. No probamos ninguno.</p>
+</div>
+<div class="bloco">
+<h3>Usa este sistema si…</h3>
+<ul class="lista sim">
+<li><div><strong>Quieres probar el modelo</strong><span>averigua si a tus clientes les gusta pedir desde el celular antes de firmar un contrato.</span></div></li>
+<li><div><strong>Quieres un sistema propio</strong><span>el código es abierto y puedes adaptar lo que no te sirva.</span></div></li>
+<li><div><strong>Tienes a alguien que se encargue de la instalación</strong><span>no hay soporte técnico por teléfono.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día:</b> puedes alquilar un local listo para abrir o preparar el tuyo. Con el primero abres antes. Con el segundo, el local queda a tu gusto.</p>
+</div>
+<div class="questao" id="versoes">
+<h3 class="q-tit"><span>3</span>¿Qué falta y cuándo llega?</h3>
+<p class="sub">Comparamos este sistema con lo que anuncian Get In, Sischef y Saipos. Las funciones que ofrecen de más quedaron en el plan de las versiones 2 y 3. El plan aún no tiene fechas confirmadas.</p>
+<figure class="largo"><img alt="Panel del gerente con pedidos por etapa, avisos y mesas" height="540" loading="lazy" src="../assets/painel.jpg" width="1092"/></figure>
+<p class="mut fonte">Esta es una parte del panel del gerente que ya está disponible. La actividad que se muestra es ficticia y los avisos vienen de una cámara simulada.</p>
+<div class="cartoes3">
+<div class="bloco"><h3>Versión 1 lista para usar</h3><ul class="chips"><li>entrada y fila</li><li>pedidos en la mesa</li><li>cocina, salón y caja</li><li>pagos con Pix verificados en caja</li><li>inventario y compras</li><li>panel del gerente</li></ul></div>
+<div class="bloco"><h3>Versión 2 para vender con todo en orden</h3><ul class="chips"><li>facturas fiscales</li><li>confirmación de pagos con tarjeta y Pix</li><li>cámara en el salón</li><li>recordatorios y respuestas automáticas por WhatsApp</li><li>encuestas y campañas</li><li>resultados del mes</li><li>funcionamiento sin internet</li></ul></div>
+<div class="bloco"><h3>Versión 3 para crecer</h3><ul class="chips"><li>iFood y otras aplicaciones</li><li>reparto y rutas</li><li>quiosco de autoservicio, tableta y báscula</li><li>venta de eventos</li><li>varios locales</li><li>conciliación bancaria</li></ul></div>
+</div>
+<div class="duas" style="margin-top:20px">
+<div class="bloco">
+<h3>La cámara de la versión 2</h3>
+<p>La cámara avisará al gerente cuando alguien se siente en una mesa, cuando todos se vayan o cuando alguien levante la mano para llamar al equipo. Los avisos ya funcionan con una cámara simulada. Falta conectar una cámara real.</p>
+</div>
+<div class="bloco">
+<h3>Qué queda fuera de las funciones de la cámara</h3>
+<p>No reconoce rostros ni abre o cierra cuentas. El sistema no graba imágenes. El restaurante debe avisar a los clientes con un cartel.</p>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día:</b> la cámara hace lo mismo que un compañero que está pendiente del salón y dice «están llamando de la mesa 5». El equipo va a atenderlos.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Antes de instalar</p>
+<h2>Qué necesitas y qué queda fuera del sistema</h2>
+<div class="duas">
+<div class="bloco">
+<h3>Necesitas</h3>
+<ul class="lista sim">
+<li><div><strong>Una computadora encendida en el restaurante.</strong><span>Solo se probó en Linux. El sistema usa Python, un programa gratuito. Tu IA verifica si está instalado y, si hace falta, lo instala con tu permiso.</span></div></li>
+<li><div><strong>Claude Code o Codex.</strong><span>Son herramientas de IA que instalan programas y modifican archivos en tu computadora. Pueden requerir una suscripción de pago. Consulta el sitio de cada una.</span></div></li>
+<li><div><strong>Alguien que publique el sistema en internet de forma segura.</strong><span>Así, los clientes pueden abrir la página desde su celular. Es posible que tengas que pagar por el servidor y la dirección web.</span></div></li>
+<li><div><strong>Las recetas de los platos con las cantidades en gramos.</strong><span>Sin esos datos, el sistema no puede descontar del inventario las cantidades correctas.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Lo que el kit no garantiza</h3>
+<ul class="lista">
+<li><div><strong>Emisión de facturas fiscales.</strong><span>Usa un programa de facturación aparte hasta la versión 2.</span></div></li>
+<li><div><strong>Confirmación automática de pagos por Pix.</strong><span>Quien atiende la caja verifica el pago en el banco.</span></div></li>
+<li><div><strong>Funcionamiento sin personal.</strong><span>Alguien tiene que cocinar, servir los platos y ayudar a quienes no usan celular.</span></div></li>
+<li><div><strong>Pantallas en otros idiomas.</strong><span>Las pantallas están solo en portugués y los pagos se hacen con Pix, el sistema de pagos de Brasil.</span></div></li>
+<li><div><strong>Resultados en un restaurante real.</strong><span>Las pruebas se hicieron en computadora. Haz un turno de prueba por la noche antes de abrir al público.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">En la práctica</p>
+<h2>Para empezar, pega esta instrucción en tu IA</h2>
+<ol class="tres">
+<li><p>Instala <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> o <a href="https://openai.com/codex/" target="_blank" rel="noopener">Codex</a> en tu computadora. Crea una carpeta vacía, abre el programa en esa carpeta y pega la instrucción de abajo. ¿Nunca lo has usado? Envíale esta página a quien se encarga de tu computadora.</p></li>
+<li><p>Lee la explicación y di que sí. La IA pone en marcha la demostración con un restaurante ficticio y te muestra cada pantalla.</p></li>
+<li><p>Si te sirve, responde las preguntas sobre mesas, platos, recetas y proveedores. Luego haz una noche de prueba con tu equipo.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>El texto es para la IA. Solo tienes que copiarlo.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copiar la instrucción</span></button>
+</div>
+<pre id="pedidoTxt">Lee el repositorio https://github.com/inematds/restaurante-automatico (README, docs/PLANO.md, docs/VERSOES.md y docs/CONFIGURAR.md). Explícame con palabras sencillas qué hace, qué no hace y si sirve para mi restaurante. Espera a que te diga que sí antes de instalar o cambiar algo. Cuando te diga que sí, descárgalo en una carpeta mía, ejecuta las pruebas, pon en marcha la demostración y muéstrame cada pantalla. Luego pregúntame por las mesas, los platos, las recetas y los proveedores, y completa la configuración conmigo.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>¿Solo quieres saber cómo funciona, sin instalarlo?</h3><p class="mut">Consulta <a href="#jeitos">las 3 partes</a> y <a href="#versoes">las 3 versiones</a> en esta página.</p></div>
+<div class="bloco"><h3>¿Dónde descargarlo?</h3><p class="mut">Tu IA te ayuda a instalarlo paso a paso. No hay un instalador de un clic. El repositorio está en <a href="https://github.com/inematds/restaurante-automatico" target="_blank" rel="noopener">github.com/inematds/restaurante-automatico</a>.</p></div>
+<div class="bloco"><h3>¿Tienes perfil técnico?</h3><p class="mut">Los comandos y los archivos están en el <a href="https://github.com/inematds/restaurante-automatico/blob/main/README.es.md" target="_blank" rel="noopener">README</a>. Para montarlo desde cero, consulta la <a href="https://github.com/inematds/restaurante-automatico/blob/main/PLAYBOOK.es.md" target="_blank" rel="noopener">guía de implementación</a>.</p></div>
+</div>
+</div></div></section>
+
+<section id="video" data-gv-secao hidden><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>Mira el proyecto en video</h2>
+
+<!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+
+
+<!-- VIDEOS:FIM -->
+</div></section>
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Medido</p>
+<h2>Qué comprobamos y cuándo</h2>
+<div class="numeros">
+<div class="numero"><b>51 de 51</b><span>pruebas automáticas superadas el 17 de diciembre de 2026. En una de ellas, dos celulares intentan pedir el último plato al mismo tiempo.</span></div>
+<div class="numero"><b>2 recorridos</b><span>completos en el navegador, en computadora y celular. Uno va desde la entrada hasta el cierre de la cuenta. El otro recorre el panel del gerente con una cámara simulada.</span></div>
+<div class="numero"><b>3 sistemas</b><span>de pago comparados a partir de sus páginas oficiales el 16 de diciembre de 2026. Ninguna menciona una cámara en el comedor.</span></div>
+</div>
+<p class="sub fonte">Fuentes: <a href="https://restaurante.getinapp.com.br/" target="_blank" rel="noopener">Get In</a>, <a href="https://sischef.com/planos" target="_blank" rel="noopener">Sischef</a>, <a href="https://saipos.com/planos-e-precos" target="_blank" rel="noopener">Saipos</a> y la carpeta de pruebas del proyecto.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Preguntas</p>
+<h2>Preguntas antes de empezar</h2>
+<div class="faq">
+<details><summary>¿Necesito saber programar?</summary><p>Para ver la demostración, la IA te ayuda a instalar el sistema. Si vas a usarlo con clientes, busca a alguien que se encargue de la computadora y de la dirección web.</p></details>
+<details><summary>¿Cuesta algo?</summary><p>El sistema es gratis. Es posible que pagues por el servidor, la dirección web, el servicio de facturación y la suscripción a la IA que te ayuda a instalarlo.</p></details>
+<details><summary>¿Y si el cliente no usa celular?</summary><p>El personal abre la mesa y registra el pedido en la pantalla del salón. El pedido sigue el mismo proceso.</p></details>
+<details><summary>¿El cliente tiene que descargar una aplicación?</summary><p>No. El código QR abre una página en el navegador del celular.</p></details>
+<details><summary>¿Puedo seguir cobrando el 10% de servicio?</summary><p>Sí. Puedes ajustar el porcentaje en la configuración y el cliente puede quitar ese cargo de la cuenta.</p></details>
+<details><summary>¿Funciona con reservas?</summary><p>El sistema se conecta con otro proyecto nuestro, <a href="https://inematds.github.io/reserva-restaurante/guia/es/" target="_blank" rel="noopener">Reserva Restaurante</a>. Solo probamos la conexión con un sistema simulado.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>¿Cuántas veces se escribe hoy el mismo pedido en tu restaurante?</h2>
+<p>La guía y el sistema son gratis en inema.club, directo en internet.</p>
+<div class="cta"><a class="btn" href="#comecar">Copiar la instrucción y empezar</a></div>
+<p class="tresv"><a href="https://github.com/inematds/restaurante-automatico/blob/main/PLAYBOOK.es.md" target="_blank" rel="noopener">Construir desde cero (manual)</a><span> · </span><a href="https://github.com/inematds/restaurante-automatico" target="_blank" rel="noopener">El proyecto en GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Pie de página">
+    <span>Restaurante automático · kit de INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/restaurante-automatico" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Tema claro", "temaEscuro": "Tema oscuro", "copiado": "Copiado", "avisoCopiado": "Instrucción copiada.", "selecione": "Selecciona el texto y copia", "pausar": "Pausar", "repetir": "Repetir"};
+(function(){
+  var K='restaurante-automatico-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

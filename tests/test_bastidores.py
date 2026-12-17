@@ -1,3 +1,6 @@
+import json
+
+from src.base import Restaurante
 from tests.apoio import Caso
 
 CHAVE = '4126121111111100011155001000000123100000123' + '0'
@@ -61,6 +64,25 @@ class Estoque(Caso):
 
 
 class Resultado(Caso):
+    def test_o_que_sai_do_cadastro_sai_da_casa(self):
+        s = self.casa.abrir_pela_equipe('m1', 'Ana', 2)
+        arq = self.pasta / 'restaurante.json'
+        c = json.loads(arq.read_text('utf-8'))
+        c['mesas'], c['pratos'] = c['mesas'][1:2], c['pratos'][-1:]
+        c['insumos'] = [i for i in c['insumos'] if i['id'] == 'agua']
+        arq.write_text(json.dumps(c), 'utf-8')
+        religar = lambda: Restaurante(self.pasta, relogio=lambda: self.relogio)
+        aberta = religar()
+        self.assertEqual(len(aberta.salao()['mesas']), 7)          # com mesa aberta, nada some
+        aberta.encerrar(s['chave'])
+        aberta.fechar()
+        nova = religar()
+        self.addCleanup(nova.fechar)
+        self.assertEqual([m['id'] for m in nova.salao()['mesas']], ['m2'])
+        self.assertEqual([p['id'] for p in nova.cardapio()], ['agua'])
+        self.assertEqual([i['id'] for i in nova.gestao()['insumos']], ['agua'])
+        self.assertEqual(nova.gestao()['contas'], 1)               # a história do dia fica
+
     def test_fechamento_do_dia(self):
         a = self.entrar()
         self.casa.pedir(a['chave'], [{'prato': 'frango-limao', 'qtd': 1}])
