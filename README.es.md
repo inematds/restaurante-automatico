@@ -80,7 +80,7 @@ Ningún paso usa IA de pago ni servicios de pago. La IA solo te ayuda a instalar
 ## Pruebas
 
 ```sh
-python3 -m unittest                      # 51 pruebas
+python3 -m unittest                      # 52 pruebas
 ```
 
 Las pruebas cubren la entrada, la fila, el código de la mesa, los pedidos, el inventario agotado, dos celulares que piden la última porción, los pagos por Pix duplicados o por un monto superior, los cupones, las facturas de proveedores, el cierre del día, los permisos, el panel y los avisos de la cámara. Las pruebas de lectura del QR y recorte de la imagen solo se ejecutan si OpenCV está instalado.

@@ -126,6 +126,10 @@ class Restaurante(AoVivo):
     def _semear(self):
         """Cadastro do JSON entra uma vez; depois, só mesa e prato novos e preço/ficha atualizados. Estoque nunca é sobrescrito."""
         c = self.config
+        conhecidos = {i['id'] for i in c['insumos']}
+        for p in c['pratos']:
+            if faltam := set(p['ficha']) - conhecidos:
+                raise ValueError(f"O prato {p['nome']} usa {', '.join(sorted(faltam))}, que não está em insumos.")
         with self.tx():
             for m in c['mesas']:
                 self.exe('INSERT INTO mesas(id,nome,lugares,token) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET nome=excluded.nome, '
@@ -150,6 +154,7 @@ class Restaurante(AoVivo):
                 for tabela, campo in (('mesas', 'id'), ('pratos', 'id'), ('ficha', 'prato_id'), ('insumos', 'id'), ('fornecedores', 'id')):
                     ids = [x['id'] for x in c['pratos' if tabela == 'ficha' else tabela]]
                     self.exe(f"DELETE FROM {tabela} WHERE {campo} NOT IN ({','.join('?' * len(ids))})", *ids)
+                self.exe('DELETE FROM de_para WHERE insumo_id NOT IN (SELECT id FROM insumos)')   # a próxima nota pergunta de novo
 
     # ---------- fase 1: entrada ----------
     def chave_porta(self, desvio=0):

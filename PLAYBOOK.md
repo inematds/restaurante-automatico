@@ -38,7 +38,7 @@ src/demo.py              movimento inventado
 web/                     uma tela por arquivo (.html + .js) e app.css
 camera/                  versão 2: regras, simulador e leitura da câmera
 exemplos/restaurante.json   casa de exemplo
-tests/                   51 testes e 2 percursos no navegador
+tests/                   52 testes e 2 percursos no navegador
 ```
 
 ## 4. Os passos
@@ -102,7 +102,7 @@ except BaseException:
 self.db.execute('COMMIT')
 ```
 
-Conferência: `python3 -m unittest tests.test_cliente tests.test_bastidores` → `Ran 26 tests` e `OK`
+Conferência: `python3 -m unittest tests.test_cliente tests.test_bastidores` → `Ran 27 tests` e `OK`
 
 ### Passo 4. O servidor e as telas
 
@@ -134,7 +134,7 @@ Não baixe nem carregue modelo: o detector entra por fora.
 
 Arquivos prontos: `cp ../modelo/camera/*.py camera/`
 
-Conferência: `python3 -m unittest` → `Ran 51 tests` e `OK` (com `skipped=2` se não houver OpenCV)
+Conferência: `python3 -m unittest` → `Ran 52 tests` e `OK` (com `skipped=2` se não houver OpenCV)
 
 ### Passo 6. O comando e a demonstração
 
@@ -180,7 +180,7 @@ hostname -I          # mostra o endereço do computador, por exemplo 192.168.0.1
 ./restaurante servir --dados dados --host 0.0.0.0 --publico http://192.168.0.10:8090
 ```
 
-Troque `192.168.0.10` pelo seu endereço. Serve só para ensaiar: sem HTTPS (o cadeado do navegador), a conversa não é cifrada. Para receber clientes, leia [Abrir para os celulares](docs/CONFIGURAR.md#abrir-para-os-celulares).
+Antes, pare com Ctrl+C o sistema ligado no passo 7. Se aparecerem vários endereços, use o primeiro que comece com `192.168.` ou `10.`; no macOS, o comando é `ipconfig getifaddr en0`. Troque `192.168.0.10` pelo seu. Serve só para ensaiar: sem HTTPS (o cadeado do navegador), a conversa não é cifrada. Para receber clientes, leia [Abrir para os celulares](docs/CONFIGURAR.md#abrir-para-os-celulares).
 
 Conferência: no celular, no mesmo Wi-Fi, `http://192.168.0.10:8090` mostra o nome da sua casa. Não abriu? O computador pode ter um bloqueio de rede (firewall) na porta 8090.
 

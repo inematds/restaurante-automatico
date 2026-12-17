@@ -80,7 +80,7 @@ No step uses paid AI or paid services. AI only helps with installation and setup
 ## Tests
 
 ```sh
-python3 -m unittest                      # 51 tests
+python3 -m unittest                      # 52 tests
 ```
 
 The tests cover check-in, the waitlist, table codes, orders, items going out of stock, two phones ordering the last portion, duplicate Pix payments and overpayments, coupons, supplier invoices, end-of-day closing, permissions, the dashboard, and camera alerts. QR code scanning and image cropping require OpenCV. Those tests are skipped when it’s unavailable.

@@ -38,7 +38,7 @@ src/demo.py              made-up activity
 web/                     one screen per file (.html + .js) and app.css
 camera/                  version 2: rules, simulator and camera reading
 exemplos/restaurante.json   sample restaurant
-tests/                   51 tests and 2 browser walkthroughs
+tests/                   52 tests and 2 browser walkthroughs
 ```
 
 ## 4. Steps
@@ -102,7 +102,7 @@ except BaseException:
 self.db.execute('COMMIT')
 ```
 
-Check that `python3 -m unittest tests.test_cliente tests.test_bastidores` reports “`Ran 26 tests`” and “`OK`”.
+Check that `python3 -m unittest tests.test_cliente tests.test_bastidores` reports “`Ran 27 tests`” and “`OK`”.
 
 ### Step 4. Build the server and screens
 
@@ -134,7 +134,7 @@ Do not download or load a model. Accept the detector as a dependency.
 
 Copy the finished files with `cp ../modelo/camera/*.py camera/`.
 
-Check that `python3 -m unittest` reports “`Ran 51 tests`” and “`OK`”. It also reports “`skipped=2`” if OpenCV is unavailable.
+Check that `python3 -m unittest` reports “`Ran 52 tests`” and “`OK`”. It also reports “`skipped=2`” if OpenCV is unavailable.
 
 ### Step 6. Add the command and demo
 
@@ -181,7 +181,7 @@ hostname -I          # shows the computer's address, for example 192.168.0.10
 ./restaurante servir --dados dados --host 0.0.0.0 --publico http://192.168.0.10:8090
 ```
 
-Replace `192.168.0.10` with your address. Use this setup for rehearsals only. Without HTTPS, indicated by the browser’s padlock, network traffic is unencrypted. Before serving customers, read [Allow access from phones](docs/CONFIGURAR.md#abrir-para-os-celulares) (in Portuguese).
+First, press Ctrl+C to stop the system from Step 7. If several addresses appear, use the first one that starts with `192.168.` or `10.`; on macOS, use `ipconfig getifaddr en0`. Replace `192.168.0.10` with your address. Use this setup for rehearsals only. Without HTTPS, indicated by the browser’s padlock, network traffic is unencrypted. Before serving customers, read [Allow access from phones](docs/CONFIGURAR.md#abrir-para-os-celulares) (in Portuguese).
 
 On a phone connected to the same Wi-Fi, check that `http://192.168.0.10:8090` shows your restaurant’s name. If the page fails to load, the computer’s firewall may be blocking port 8090.
 

@@ -58,7 +58,10 @@ def main():
     if not (a.dados / 'restaurante.json').exists():
         sys.exit(f'Falta {a.dados}/restaurante.json. Rode antes: ./restaurante iniciar --dados {a.dados}')
     reservas = Reservas(os.environ['RESERVAS_URL'], os.environ.get('RESERVAS_TOKEN', '')) if os.environ.get('RESERVAS_URL') else None
-    casa = Restaurante(a.dados, reservas=reservas)
+    try:
+        casa = Restaurante(a.dados, reservas=reservas)
+    except ValueError as erro:                    # JSON mal escrito ou receita com ingrediente que não existe
+        sys.exit(f'Confira {a.dados}/restaurante.json: {erro}')
     if a.comando == 'servir' and 'TROQUE' in casa.config['token_equipe'] + casa.config['token_gestao'] + casa.config.get('camera', {}).get('token', ''):
         sys.exit('Troque token_equipe, token_gestao e o token da câmera no restaurante.json antes de servir.')
     if a.comando == 'demo':

@@ -83,6 +83,20 @@ class Resultado(Caso):
         self.assertEqual([i['id'] for i in nova.gestao()['insumos']], ['agua'])
         self.assertEqual(nova.gestao()['contas'], 1)               # a história do dia fica
 
+    def test_nota_de_insumo_que_saiu_do_cadastro(self):
+        self.casa.entrada_nota(nota(), LIGA)
+        arq = self.pasta / 'restaurante.json'
+        c = json.loads(arq.read_text('utf-8'))
+        c['insumos'] = [i for i in c['insumos'] if i['id'] != 'file']
+        arq.write_text(json.dumps(c), 'utf-8')
+        with self.assertRaisesRegex(ValueError, 'file'):            # um prato ainda usa o filé
+            Restaurante(self.pasta)
+        c['pratos'] = [p for p in c['pratos'] if 'file' not in p['ficha']]
+        arq.write_text(json.dumps(c), 'utf-8')
+        nova = Restaurante(self.pasta, relogio=lambda: self.relogio)
+        self.addCleanup(nova.fechar)
+        self.erro('falta_ligar_itens', nova.entrada_nota, nota(CHAVE[:-1] + '9'))   # volta a perguntar
+
     def test_fechamento_do_dia(self):
         a = self.entrar()
         self.casa.pedir(a['chave'], [{'prato': 'frango-limao', 'qtd': 1}])

@@ -38,7 +38,7 @@ src/demo.py              actividad simulada
 web/                     una pantalla por archivo (.html + .js) y app.css
 camera/                  versión 2: reglas, simulador y lectura de la cámara
 exemplos/restaurante.json   restaurante de ejemplo
-tests/                   51 pruebas y 2 recorridos en el navegador
+tests/                   52 pruebas y 2 recorridos en el navegador
 ```
 
 ## 4. Los pasos
@@ -103,7 +103,7 @@ except BaseException:
 self.db.execute('COMMIT')
 ```
 
-Verifica que `python3 -m unittest tests.test_cliente tests.test_bastidores` muestre «`Ran 26 tests`» y «`OK`».
+Verifica que `python3 -m unittest tests.test_cliente tests.test_bastidores` muestre «`Ran 27 tests`» y «`OK`».
 
 ### Paso 4. El servidor y las pantallas
 
@@ -137,7 +137,7 @@ No descargues ni cargues ningún modelo. El detector se proporciona por separado
 
 Para copiar los archivos listos, ejecuta `cp ../modelo/camera/*.py camera/`.
 
-Verifica que `python3 -m unittest` muestre «`Ran 51 tests`» y «`OK`» (con «`skipped=2`» si no tienes OpenCV).
+Verifica que `python3 -m unittest` muestre «`Ran 52 tests`» y «`OK`» (con «`skipped=2`» si no tienes OpenCV).
 
 ### Paso 6. El comando y la demostración
 
@@ -183,7 +183,7 @@ hostname -I          # muestra la dirección de la computadora, por ejemplo 192.
 ./restaurante servir --dados dados --host 0.0.0.0 --publico http://192.168.0.10:8090
 ```
 
-Reemplaza `192.168.0.10` por tu dirección. Usa esta configuración solo para pruebas. Sin HTTPS (el candado del navegador), la comunicación viaja sin cifrar. Para atender a clientes, lee [Habilitar el acceso desde celulares](docs/CONFIGURAR.md#abrir-para-os-celulares) (en portugués).
+Antes, detén con Ctrl+C el sistema del paso 7. Si aparecen varias direcciones, usa la primera que empiece con `192.168.` o `10.`; en macOS, usa `ipconfig getifaddr en0`. Reemplaza `192.168.0.10` por tu dirección. Usa esta configuración solo para pruebas. Sin HTTPS (el candado del navegador), la comunicación viaja sin cifrar. Para atender a clientes, lee [Habilitar el acceso desde celulares](docs/CONFIGURAR.md#abrir-para-os-celulares) (en portugués).
 
 Para verificarlo, conecta el celular al mismo Wi-Fi y abre `http://192.168.0.10:8090`. Debe aparecer el nombre de tu restaurante. ¿No abrió? El firewall de la computadora podría estar bloqueando el puerto 8090.
 

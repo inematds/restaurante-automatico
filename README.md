@@ -80,7 +80,7 @@ Nenhum passo usa IA paga ou serviço pago. A IA só ajuda a instalar e a preench
 ## Testes
 
 ```sh
-python3 -m unittest                      # 51 testes
+python3 -m unittest                      # 52 testes
 ```
 
 Cobrem entrada, fila, código da mesa, pedido, estoque que acaba, dois celulares no último prato, Pix repetido e a mais, cupom, nota do fornecedor, fechamento do dia, permissões, painel e avisos da câmera. A leitura do QR e o recorte da imagem só rodam se houver OpenCV; sem ele, são pulados.
