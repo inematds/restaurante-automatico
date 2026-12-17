@@ -5,12 +5,12 @@
 Orders placed on a phone go straight to the kitchen, the bill, and inventory. The system runs on a computer at the restaurant using Python. It opens in a browser and requires no extra packages.
 
 ```text
- QR da porta ─► entrada ─► mesa livre? ─ sim ─► mesa aberta + código de 4 números
-                               └─ não ─► fila ─► chama quando a mesa é liberada
- QR da mesa ─► pedido ─┬─► cozinha ─► salão (levar) ─► entregue
-                       ├─► conta ─► Pix / caixa ─► cupom ─► mesa para limpar ─► livre
-                       └─► estoque ─► lista de compras ─► nota do fornecedor ─► contas a pagar
- tudo isso ─► painel do gerente (etapas, atrasos, avisos)
+ door QR code ─► check-in ─► table free? ─ yes ─► table opened + 4-digit code
+                              └─ no ──► waitlist ─► called when a table is freed
+ table QR code ─► order ─┬─► kitchen ─► dining room (bring) ─► delivered
+                         ├─► check ─► Pix / checkout ─► coupon ─► table to clean ─► free
+                         └─► inventory ─► shopping list ─► supplier invoice ─► bills to pay
+ all of it ─► manager dashboard (stages, delays, alerts)
 ```
 
 ## 2. What you need
@@ -27,18 +27,18 @@ Tested on Linux with Python 3.12. Windows has yet to be tested.
 ## 3. Final directory tree
 
 ```text
-restaurante              CLI commands: iniciar, servir, demo, backup
-src/base.py              rules for check-in, tables, orders, billing, kitchen, checkout, and inventory
+restaurante              command: iniciar, servir, demo, backup
+src/base.py              rules: check-in, table, order, check, kitchen, checkout, inventory
 src/salao_ao_vivo.py     manager dashboard and camera alerts
-src/servidor.py          addresses, passwords, and screens
-src/qr.py                generates QR codes
-src/pix.py               builds copy-and-paste Pix payment codes
-src/reservas.py          optional integration with reserva-restaurante
-src/demo.py              simulated restaurant activity
-web/                     one .html and .js pair per screen, plus app.css
-camera/                  version 2 rules, simulator, and camera input
+src/servidor.py          addresses, passwords and screens
+src/qr.py                draws the QR code
+src/pix.py               builds the Pix copy-and-paste code
+src/reservas.py          optional link to reserva-restaurante
+src/demo.py              made-up activity
+web/                     one screen per file (.html + .js) and app.css
+camera/                  version 2: rules, simulator and camera reading
 exemplos/restaurante.json   sample restaurant
-tests/                   51 tests and 2 browser flows
+tests/                   51 tests and 2 browser walkthroughs
 ```
 
 ## 4. Steps
@@ -201,7 +201,7 @@ Use `crontab -e` to schedule a daily backup at 4 a.m.
 
 Check that `tail -1 copias.log` shows “`Cópia em copias/…`”. To stop daily backups, delete the line from the `crontab`. To restore a backup, stop the system and copy the two backup files (`restaurante.json` and `restaurante.sqlite3`) into a new directory. Use that directory in place of `dados`. Run the system once before making the first backup.
 
-To start the system when the computer boots, ask your AI to write a systemd service using the command from Step 7. systemd is the Linux program that starts services automatically. You’ll need to add the service to this repository.
+To start the system when the computer boots, ask your AI to write a systemd service using the command from Step 7. systemd is the Linux program that starts services automatically. This repository doesn’t include a ready-made service.
 
 ## 6. Troubleshooting
 

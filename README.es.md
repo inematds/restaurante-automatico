@@ -51,13 +51,13 @@ Las contraseñas están en `dados/restaurante.json`. `token_equipe` da acceso a 
 
 | Pantalla | Dirección | Quién la usa |
 |---|---|---|
-| «Porta» | `/porta` | Una tablet en la entrada muestra el QR, que cambia cada 10 minutos |
-| «Cozinha» | `/cozinha` | Quien prepara los platos |
-| «Salão» | `/salao` | Quien lleva los platos, atiende las llamadas y libera las mesas |
-| «Caixa» | `/caixa` | Quien verifica el pago por Pix, cobra y registra la factura |
-| «Painel» | `/painel` | El gerente consulta los pedidos por etapa, los retrasos, las mesas y los avisos |
-| «Gestão» | `/gestao` | El dueño consulta cuánto quedó al final del día, las compras, las facturas, las cuentas y el costo de los platos |
-| «QR das mesas» | `/qrcodes` | Para imprimir |
+| «Porta» (entrada) | `/porta` | Una tablet en la entrada muestra el QR, que cambia cada 10 minutos |
+| «Cozinha» (cocina) | `/cozinha` | Quien prepara los platos |
+| «Salão» (salón) | `/salao` | Quien lleva los platos, atiende las llamadas y libera las mesas |
+| «Caixa» (caja) | `/caixa` | Quien verifica el pago por Pix, cobra y registra la factura |
+| «Painel» (panel) | `/painel` | El gerente consulta los pedidos por etapa, los retrasos, las mesas y los avisos |
+| «Gestão» (administración) | `/gestao` | El dueño consulta cuánto quedó al final del día, las compras, las facturas, las cuentas y el costo de los platos |
+| «QR das mesas» (QR de las mesas) | `/qrcodes` | Para imprimir |
 
 ## El proceso, de principio a fin
 
@@ -75,7 +75,7 @@ Las contraseñas están en `dados/restaurante.json`. `token_equipe` da acceso a 
 | 10 | Comprar, registrar la factura del proveedor y pagar | 🧠 dueño | `/gestao` |
 | 11 | Hacer una copia de los datos cada día | ⚙️ programador de tareas de la computadora | `./restaurante backup …` |
 
-Ningún paso usa IA ni servicios de pago. La IA solo te ayuda a instalar y configurar el sistema.
+Ningún paso usa IA de pago ni servicios de pago. La IA solo te ayuda a instalar y configurar el sistema.
 
 ## Pruebas
 
@@ -107,7 +107,7 @@ Ejecuta cada recorrido con una demostración recién iniciada. El segundo usa la
 
 ## Seguridad
 
-El sistema solo acepta conexiones desde la propia computadora. Para conectar los celulares, consulta [Habilitar el acceso desde celulares](docs/CONFIGURAR.md#abrir-para-os-celulares) (en portugués). Hay una contraseña para el equipo y otra para la administración. La cámara tiene su propia clave. El cliente no ve los costos ni el inventario. El menú solo muestra cuántas porciones quedan disponibles para pedir, hasta 50.
+El sistema solo acepta conexiones desde la propia computadora. Para conectar los celulares, consulta [Habilitar el acceso desde celulares](docs/CONFIGURAR.md#abrir-para-os-celulares) (en portugués). Hay una contraseña para el equipo y otra para la administración. La cámara tiene una clave que solo sirve para ella. El cliente no ve los costos ni el inventario. El menú solo muestra cuántas porciones quedan disponibles para pedir, hasta 50.
 
 ## Licencia
 

@@ -5,12 +5,12 @@
 Un sistema que envía automáticamente los pedidos hechos desde el celular a la cocina, a la cuenta y al inventario. Funciona en una computadora del restaurante con Python, sin instalar paquetes. Se abre en el navegador.
 
 ```text
- QR da porta ─► entrada ─► mesa livre? ─ sim ─► mesa aberta + código de 4 números
-                               └─ não ─► fila ─► chama quando a mesa é liberada
- QR da mesa ─► pedido ─┬─► cozinha ─► salão (levar) ─► entregue
-                       ├─► conta ─► Pix / caixa ─► cupom ─► mesa para limpar ─► livre
-                       └─► estoque ─► lista de compras ─► nota do fornecedor ─► contas a pagar
- tudo isso ─► painel do gerente (etapas, atrasos, avisos)
+ QR de la entrada ─► entrada ─► ¿mesa libre? ─ sí ─► mesa abierta + código de 4 dígitos
+                                 └─ no ─► fila ─► avisa cuando se libera la mesa
+ QR de la mesa ─► pedido ─┬─► cocina ─► salón (llevar) ─► entregado
+                          ├─► cuenta ─► Pix / caja ─► cupón ─► mesa por limpiar ─► libre
+                          └─► inventario ─► lista de compras ─► factura del proveedor ─► cuentas por pagar
+ todo esto ─► panel del gerente (etapas, retrasos, avisos)
 ```
 
 ## 2. Qué necesitas
@@ -28,17 +28,17 @@ Se probó en Linux con Python 3.12. No se probó en Windows.
 
 ```text
 restaurante              comando: iniciar, servir, demo, backup
-src/base.py              regras: entrada, mesa, pedido, conta, cozinha, caixa, estoque
-src/salao_ao_vivo.py     painel do gerente e avisos da câmera
-src/servidor.py          endereços, senhas e telas
-src/qr.py                desenha o QR
-src/pix.py               monta o Pix copia e cola
-src/reservas.py          ligação opcional com o reserva-restaurante
-src/demo.py              movimento inventado
-web/                     uma tela por arquivo (.html + .js) e app.css
-camera/                  versão 2: regras, simulador e leitura da câmera
-exemplos/restaurante.json   casa de exemplo
-tests/                   51 testes e 2 percursos no navegador
+src/base.py              reglas: entrada, mesa, pedido, cuenta, cocina, caja, inventario
+src/salao_ao_vivo.py     panel del gerente y avisos de la cámara
+src/servidor.py          direcciones, contraseñas y pantallas
+src/qr.py                dibuja el QR
+src/pix.py               genera el Pix para copiar y pegar
+src/reservas.py          conexión opcional con reserva-restaurante
+src/demo.py              actividad simulada
+web/                     una pantalla por archivo (.html + .js) y app.css
+camera/                  versión 2: reglas, simulador y lectura de la cámara
+exemplos/restaurante.json   restaurante de ejemplo
+tests/                   51 pruebas y 2 recorridos en el navegador
 ```
 
 ## 4. Los pasos

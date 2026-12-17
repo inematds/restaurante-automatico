@@ -51,13 +51,13 @@ The passwords are in `dados/restaurante.json`. `token_equipe` opens “Porta,”
 
 | Screen | Address | Who uses it |
 |---|---|---|
-| “Porta” | `/porta` | A tablet at the entrance displays a QR code that changes every 10 minutes |
-| “Cozinha” | `/cozinha` | Kitchen staff |
-| “Salão” | `/salao` | Staff who serve food, respond to requests, and free up tables |
-| “Caixa” | `/caixa` | The cashier checks Pix payments, collects payment, and records the tax receipt |
-| “Painel” | `/painel` | The manager tracks orders by stage, delays, tables, and alerts |
-| “Gestão” | `/gestao` | The owner reviews what’s left at the end of the day, purchases, invoices, bills, and menu item costs |
-| “QR das mesas” | `/qrcodes` | Staff print the table QR codes |
+| “Porta” (door) | `/porta` | A tablet at the entrance displays a QR code that changes every 10 minutes |
+| “Cozinha” (kitchen) | `/cozinha` | Kitchen staff |
+| “Salão” (dining room) | `/salao` | Staff who serve food, respond to requests, and free up tables |
+| “Caixa” (checkout) | `/caixa` | The cashier checks Pix payments, collects payment, and records the tax receipt |
+| “Painel” (dashboard) | `/painel` | The manager tracks orders by stage, delays, tables, and alerts |
+| “Gestão” (management) | `/gestao` | The owner reviews what’s left at the end of the day, purchases, invoices, bills, and menu item costs |
+| “QR das mesas” (table QR codes) | `/qrcodes` | Staff print the table QR codes |
 
 ## The process from start to finish
 
@@ -83,7 +83,7 @@ No step uses paid AI or paid services. AI only helps with installation and setup
 python3 -m unittest                      # 51 tests
 ```
 
-The tests cover check-in, the waitlist, table codes, orders, items going out of stock, two phones ordering the last portion, duplicate Pix payments and overpayments, discount codes, supplier invoices, end-of-day closing, permissions, the dashboard, and camera alerts. QR code scanning and image cropping require OpenCV. Those tests are skipped when it’s unavailable.
+The tests cover check-in, the waitlist, table codes, orders, items going out of stock, two phones ordering the last portion, duplicate Pix payments and overpayments, coupons, supplier invoices, end-of-day closing, permissions, the dashboard, and camera alerts. QR code scanning and image cropping require OpenCV. Those tests are skipped when it’s unavailable.
 
 Two browser walkthroughs use [Playwright](https://playwright.dev). If Playwright is outside this folder, set `PLAYWRIGHT=/caminho/node_modules/playwright`:
 
