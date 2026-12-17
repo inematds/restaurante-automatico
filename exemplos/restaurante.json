@@ -1,0 +1,43 @@
+{
+  "nome": "Cantina Exemplo",
+  "token_equipe": "TROQUE-equipe",
+  "token_gestao": "TROQUE-gestao",
+  "pix": {"chave": "pix@exemplo.com.br", "nome": "Cantina Exemplo", "cidade": "Curitiba"},
+  "atendimento": {"taxa_servico_pct": 0, "desconto_qr_pct": 0, "cupom_volta_pct": 5, "cupom_validade_dias": 30},
+  "entrada": {"porta_gira_min": 10, "espera_chamada_min": 10},
+  "camera": {"token": "TROQUE-camera", "chegou_seg": 15, "vazia_min": 5, "mao_seg": 2, "sem_sinal_seg": 30},
+  "mesas": [
+    {"id": "m1", "nome": "1", "lugares": 2}, {"id": "m2", "nome": "2", "lugares": 2},
+    {"id": "m3", "nome": "3", "lugares": 4}, {"id": "m4", "nome": "4", "lugares": 4},
+    {"id": "m5", "nome": "5", "lugares": 6}, {"id": "v1", "nome": "Varanda 1", "lugares": 4},
+    {"id": "v2", "nome": "Varanda 2", "lugares": 4}
+  ],
+  "fornecedores": [
+    {"id": "acougue", "nome": "Açougue Central", "telefone": "5541900000001", "cnpj": "11111111000111"},
+    {"id": "horti", "nome": "Hortifruti do Vale", "telefone": "5541900000002", "cnpj": "22222222000122"},
+    {"id": "atacado", "nome": "Atacado Bom Preço", "telefone": "5541900000003", "cnpj": "33333333000133"}
+  ],
+  "insumos": [
+    {"id": "file", "nome": "Filé mignon", "unidade": "g", "estoque": 6000, "minimo": 2000, "ideal": 8000, "custo_centavos": 7200, "fornecedor": "acougue"},
+    {"id": "frango", "nome": "Peito de frango", "unidade": "g", "estoque": 5000, "minimo": 2000, "ideal": 8000, "custo_centavos": 2100, "fornecedor": "acougue"},
+    {"id": "massa", "nome": "Massa seca", "unidade": "g", "estoque": 8000, "minimo": 2000, "ideal": 10000, "custo_centavos": 1400, "fornecedor": "atacado"},
+    {"id": "arroz", "nome": "Arroz", "unidade": "g", "estoque": 10000, "minimo": 3000, "ideal": 15000, "custo_centavos": 620, "fornecedor": "atacado"},
+    {"id": "queijo", "nome": "Queijo parmesão", "unidade": "g", "estoque": 2000, "minimo": 800, "ideal": 3000, "custo_centavos": 8900, "fornecedor": "atacado"},
+    {"id": "creme", "nome": "Creme de leite", "unidade": "ml", "estoque": 5000, "minimo": 1500, "ideal": 6000, "custo_centavos": 2400, "fornecedor": "atacado"},
+    {"id": "tomate", "nome": "Tomate", "unidade": "g", "estoque": 7000, "minimo": 2500, "ideal": 9000, "custo_centavos": 900, "fornecedor": "horti"},
+    {"id": "folhas", "nome": "Mix de folhas", "unidade": "g", "estoque": 1500, "minimo": 600, "ideal": 2500, "custo_centavos": 3200, "fornecedor": "horti"},
+    {"id": "limao", "nome": "Limão", "unidade": "un", "estoque": 60, "minimo": 25, "ideal": 100, "custo_centavos": 60, "fornecedor": "horti"},
+    {"id": "chocolate", "nome": "Chocolate meio amargo", "unidade": "g", "estoque": 1200, "minimo": 500, "ideal": 2000, "custo_centavos": 6800, "fornecedor": "atacado"},
+    {"id": "agua", "nome": "Água 500 ml", "unidade": "un", "estoque": 48, "minimo": 24, "ideal": 96, "custo_centavos": 130, "fornecedor": "atacado"}
+  ],
+  "pratos": [
+    {"id": "bruschetta", "nome": "Bruschetta da casa", "descricao": "Pão tostado, tomate e parmesão", "categoria": "Entradas", "preco_centavos": 2900, "estacao": "fria", "minutos": 8, "emoji": "🍅", "ficha": {"tomate": 150, "queijo": 30}},
+    {"id": "salada", "nome": "Salada verde", "descricao": "Folhas, tomate e limão", "categoria": "Entradas", "preco_centavos": 3200, "estacao": "fria", "minutos": 7, "emoji": "🥗", "ficha": {"folhas": 100, "tomate": 80, "limao": 1}},
+    {"id": "file-parm", "nome": "Filé à parmegiana", "descricao": "Filé, molho de tomate, queijo e arroz", "categoria": "Pratos", "preco_centavos": 7900, "estacao": "quente", "minutos": 22, "emoji": "🥩", "ficha": {"file": 200, "tomate": 150, "queijo": 60, "arroz": 120}},
+    {"id": "frango-limao", "nome": "Frango ao limão", "descricao": "Peito grelhado, arroz e salada", "categoria": "Pratos", "preco_centavos": 5400, "estacao": "quente", "minutos": 18, "emoji": "🍋", "ficha": {"frango": 220, "arroz": 120, "folhas": 40, "limao": 1}},
+    {"id": "massa-creme", "nome": "Massa ao creme", "descricao": "Massa, creme de leite e parmesão (vegetariano)", "categoria": "Pratos", "preco_centavos": 4900, "estacao": "quente", "minutos": 15, "emoji": "🍝", "ficha": {"massa": 130, "creme": 150, "queijo": 40}},
+    {"id": "mousse", "nome": "Mousse de chocolate", "descricao": "Chocolate meio amargo", "categoria": "Sobremesas", "preco_centavos": 2400, "estacao": "fria", "minutos": 5, "emoji": "🍫", "ficha": {"chocolate": 60, "creme": 60}},
+    {"id": "limonada", "nome": "Limonada", "descricao": "Copo de 400 ml", "categoria": "Bebidas", "preco_centavos": 1400, "estacao": "bar", "minutos": 4, "emoji": "🥤", "ficha": {"limao": 2}},
+    {"id": "agua", "nome": "Água 500 ml", "descricao": "Com ou sem gás", "categoria": "Bebidas", "preco_centavos": 700, "estacao": "bar", "minutos": 2, "emoji": "💧", "ficha": {"agua": 1}}
+  ]
+}

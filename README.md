@@ -1,0 +1,111 @@
+# Restaurante automático
+
+**🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
+
+[![Restaurante automático](guia/assets/banner.jpg)](https://inematds.github.io/restaurante-automatico/guia/)
+
+## O que é
+
+Um sistema gratuito para o seu restaurante em que o cliente pede pelo celular e o pedido chega sozinho à cozinha, à conta e ao estoque. Ele cuida da entrada e da fila, do pedido na mesa, do caixa com Pix, das compras por fornecedor e das contas a pagar. Serve para o dono de uma casa pequena ou média que quer testar esse jeito de trabalhar ou ter um sistema próprio. Precisa de um computador ligado na casa e de alguém que cuide da instalação. Ainda não emite nota fiscal e ainda não foi usado num restaurante de verdade.
+
+## 📖 Guia de uso
+
+Guia completo: **https://inematds.github.io/restaurante-automatico/guia/**
+
+Construir do zero: **[PLAYBOOK.md](PLAYBOOK.md)** · Versões 1, 2 e 3: **[docs/VERSOES.md](docs/VERSOES.md)** · Sistemas prontos do mercado: **[docs/MERCADO.md](docs/MERCADO.md)** · O plano e os 10%: **[docs/PLANO.md](docs/PLANO.md)**
+
+## Para começar com a sua IA
+
+Cole no Claude Code ou no Codex:
+
+```text
+Leia o repositório https://github.com/inematds/restaurante-automatico (README, docs/PLANO.md, docs/VERSOES.md e docs/CONFIGURAR.md). Explique em linguagem simples o que ele faz, o que não faz e se serve para o meu restaurante. Não instale nem mude nada antes do meu sim. Com o meu sim, baixe numa pasta minha, rode os testes, ligue a demonstração e me mostre cada tela. Depois me pergunte as mesas, os pratos, as receitas e os fornecedores e preencha a configuração comigo.
+```
+
+---
+
+## Instalação técnica
+
+Precisa de Python 3.10 ou mais novo. Não instala nenhum pacote. Testado em Linux com Python 3.12.
+
+```sh
+git clone https://github.com/inematds/restaurante-automatico
+cd restaurante-automatico
+./restaurante demo
+```
+
+Abra `http://127.0.0.1:8090/painel`, com a senha `TROQUE-gestao`. O movimento é inventado e fica numa pasta temporária.
+
+Para usar com os seus dados:
+
+```sh
+./restaurante iniciar --dados dados      # cria dados/restaurante.json com senhas novas
+# edite o arquivo: nome, Pix, mesas, pratos, receitas e fornecedores
+./restaurante servir --dados dados
+./restaurante backup --dados dados --saida copias/hoje
+```
+
+Campos e variáveis: [docs/CONFIGURAR.md](docs/CONFIGURAR.md).
+
+| Tela | Endereço | Quem usa |
+|---|---|---|
+| Porta | `/porta` | Um tablet na entrada mostra o QR, que muda a cada 10 minutos |
+| Cozinha | `/cozinha` | Quem prepara |
+| Salão | `/salao` | Quem leva o prato, atende chamado e libera a mesa |
+| Caixa | `/caixa` | Quem confere o Pix, recebe e registra a nota |
+| Painel | `/painel` | Gerente: pedidos por etapa, atrasos, mesas e avisos |
+| Gestão | `/gestao` | Dono: sobra do dia, compras, notas, contas e custo dos pratos |
+| QR das mesas | `/qrcodes` | Para imprimir |
+
+## O processo, do início ao fim
+
+| # | Passo | Quem faz | Comando ou tela |
+|---|---|---|---|
+| 1 | Preencher mesas, pratos, receitas e fornecedores | 🧠 você com a IA | `./restaurante iniciar --dados dados` |
+| 2 | Ligar o sistema | ⚙️ programa | `./restaurante servir --dados dados --publico https://…` |
+| 3 | Imprimir o QR das mesas | 🧠 você | `/qrcodes` |
+| 4 | O cliente entra, recebe a mesa ou a vez na fila | ⚙️ programa | QR da `/porta` |
+| 5 | O cliente pede; a cozinha, a conta e o estoque recebem | ⚙️ programa | QR da mesa |
+| 6 | Preparar e levar | 🧠 equipe | `/cozinha` e `/salao` |
+| 7 | Acompanhar pedidos e avisos | 🧠 gerente | `/painel` |
+| 8 | Conferir o Pix no banco, receber e emitir a nota por fora | 🧠 caixa | `/caixa` |
+| 9 | Limpar e liberar a mesa; a fila anda sozinha | 🧠 equipe, ⚙️ programa | `/salao` |
+| 10 | Comprar, dar entrada na nota do fornecedor e pagar | 🧠 dono | `/gestao` |
+| 11 | Copiar os dados todo dia | ⚙️ agendador do computador | `./restaurante backup …` |
+
+Nenhum passo usa IA paga ou serviço pago. A IA só ajuda a instalar e a preencher.
+
+## Testes
+
+```sh
+python3 -m unittest                      # 50 testes
+```
+
+Cobrem entrada, fila, código da mesa, pedido, estoque que acaba, dois celulares no último prato, Pix repetido e a mais, cupom, nota do fornecedor, fechamento do dia, permissões, painel e avisos da câmera. A leitura do QR e o recorte da imagem só rodam se houver OpenCV; sem ele, são pulados.
+
+Dois percursos no navegador usam o Playwright:
+
+```sh
+node tests/navegador.mjs http://127.0.0.1:8090 TROQUE-gestao pasta-dos-prints
+node tests/painel.mjs    http://127.0.0.1:8090 TROQUE-gestao TROQUE-camera pasta-dos-prints
+```
+
+O segundo precisa de uma demonstração com tempos de câmera curtos (`chegou_seg` 3, `vazia_min` 0.08, `mao_seg` 1) e dos prints do primeiro.
+
+## O que a versão 1 não faz
+
+- **Não emite nota fiscal.** O caixa lista as notas a emitir; a emissão é por fora. Planejado para a v2.
+- **Não confirma o Pix sozinho** sem um banco que avise. Até lá, o caixa confere no aplicativo do banco.
+- **Não recebe cartão pela tela**, não recebe pedido do iFood e não cuida de entrega.
+- **A câmera ainda não vê.** As regras e os avisos existem e foram testados com uma câmera simulada. Falta ligar o detector de pessoas.
+- **Os avisos do Painel tocam só com a página aberta.**
+- A ligação com o [reserva-restaurante](https://github.com/inematds/reserva-restaurante) foi testada só com um servidor simulado.
+- Não foi usado num restaurante de verdade.
+
+## Segurança
+
+Escuta só na própria máquina. Para os celulares, ponha HTTPS na frente. Há uma senha para a equipe e outra para a gestão; a câmera tem uma chave que só serve para ela. A cozinha e o cliente não veem custo nem estoque.
+
+## Licença
+
+[MIT](LICENSE). Grátis e aberto, no [INEMA.CLUB](https://inema.club).

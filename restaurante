@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Restaurante automático: ./restaurante iniciar|servir|demo|backup"""
+import argparse
+import os
+from pathlib import Path
+import secrets
+import shutil
+import sqlite3
+import sys
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))
+from src.base import Restaurante          # noqa: E402
+from src.reservas import Reservas         # noqa: E402
+from src.servidor import criar            # noqa: E402
+
+
+def iniciar(pasta):
+    pasta.mkdir(parents=True, exist_ok=True)
+    destino = pasta / 'restaurante.json'
+    if destino.exists():
+        sys.exit(f'{destino} já existe. Edite esse arquivo ou escolha outra pasta.')
+    texto = (AQUI / 'exemplos' / 'restaurante.json').read_text('utf-8')
+    for nome in ('equipe', 'gestao', 'camera'):
+        texto = texto.replace(f'TROQUE-{nome}', secrets.token_urlsafe(12))
+    destino.write_text(texto, 'utf-8')
+    destino.chmod(0o600)
+    print(f'Criado {destino}. Troque nome, Pix, mesas, pratos e fornecedores antes de servir.')
+
+
+def main():
+    p = argparse.ArgumentParser(prog='restaurante', description=__doc__)
+    sub = p.add_subparsers(dest='comando', required=True)
+    for nome, ajuda in (('iniciar', 'cria a pasta com a configuração de exemplo'), ('servir', 'liga o sistema'),
+                        ('demo', 'liga com um dia de movimento inventado'), ('backup', 'copia os dados')):
+        c = sub.add_parser(nome, help=ajuda)
+        c.add_argument('--dados', type=Path, required=nome != 'demo', default=None)
+        if nome in ('servir', 'demo'):
+            c.add_argument('--host', default='127.0.0.1')
+            c.add_argument('--porta', type=int, default=8090)
+            c.add_argument('--publico', help='endereço que o celular do cliente abre, ex.: https://pedidos.suacasa.com.br')
+        if nome == 'backup':
+            c.add_argument('--saida', type=Path, required=True)
+    a = p.parse_args()
+    if a.comando == 'iniciar':
+        return iniciar(a.dados)
+    if a.comando == 'backup':
+        a.saida.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(a.dados / 'restaurante.sqlite3') as origem, sqlite3.connect(a.saida / 'restaurante.sqlite3') as alvo:
+            origem.backup(alvo)
+        shutil.copy2(a.dados / 'restaurante.json', a.saida)
+        return print(f'Cópia em {a.saida}')
+    if a.comando == 'demo':
+        import tempfile
+        a.dados = a.dados or Path(tempfile.mkdtemp(prefix='restaurante-demo-'))
+        if not (a.dados / 'restaurante.json').exists():
+            shutil.copy(AQUI / 'exemplos' / 'restaurante.json', a.dados)
+    if not (a.dados / 'restaurante.json').exists():
+        sys.exit(f'Falta {a.dados}/restaurante.json. Rode antes: ./restaurante iniciar --dados {a.dados}')
+    reservas = Reservas(os.environ['RESERVAS_URL'], os.environ.get('RESERVAS_TOKEN', '')) if os.environ.get('RESERVAS_URL') else None
+    casa = Restaurante(a.dados, reservas=reservas)
+    if a.comando == 'servir' and 'TROQUE' in casa.config['token_equipe'] + casa.config['token_gestao'] + casa.config.get('camera', {}).get('token', ''):
+        sys.exit('Troque token_equipe, token_gestao e o token da câmera no restaurante.json antes de servir.')
+    if a.comando == 'demo':
+        from src.demo import movimentar
+        movimentar(casa)
+    servidor = criar(casa, a.host, a.porta, a.publico and a.publico.rstrip('/'), os.environ.get('PIX_SEGREDO', ''))
+    base = a.publico or f'http://{a.host}:{servidor.server_port}'
+    print(f'{casa.config["nome"]} no ar em {base}', flush=True)
+    if a.comando == 'demo':
+        print(f'Senha da demonstração (equipe e gestão): {casa.config["token_gestao"]}', flush=True)
+    try:
+        servidor.serve_forever()
+    except KeyboardInterrupt:
+        print('\nDesligado.')
+
+
+if __name__ == '__main__':
+    main()
