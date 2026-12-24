@@ -22,6 +22,28 @@ Paste this into Claude Code or Codex:
 Read the repository at https://github.com/inematds/restaurante-automatico (README, docs/PLANO.md, docs/VERSOES.md, and docs/CONFIGURAR.md). Explain in plain language what it does, what it doesn't do, and whether it's a good fit for my restaurant. Don't install or change anything until I say yes. Once I approve, download it to a folder on my computer, run the tests, start the demo, and walk me through each screen. Then ask me about my tables, menu items, recipes, and suppliers, and fill out the configuration with me.
 ```
 
+## What’s in the kit
+
+This kit helps you get orders placed on customers’ phones straight to the kitchen, the check, and your restaurant’s inventory, without anyone typing them in again. Here’s what you get:
+
+**The restaurant system**
+
+- **[Check-in and waitlist](web/entrada.js)**: welcomes customers through the QR code at the door, shows them an available table or holds their place on the waitlist, and alerts them on the open page.
+- **[Ordering and check on the phone](web/mesa.js)**: shows the menu, sends the order to the kitchen, splits the check, and generates the Pix code for payment.
+- **[Kitchen screen](web/cozinha.js)**: shows orders by table, with special requests and minutes waiting, and flags late orders.
+- **[Dining room screen](web/salao.js)**: shows what to bring out, who called a server, the waitlist, and the tables to clean; it also enters orders for customers who don’t use a phone.
+- **[Checkout screen](web/caixa.js)**: lists open checks and Pix payments to confirm with your bank, records card and cash payments, and reminds you which tax receipts to issue separately.
+- **[Manager’s dashboard](web/painel.js)**: shows orders by stage, late orders, tables, and alerts, with sound while the page is open.
+- **[Owner’s management](web/gestao.js)**: shows how much money is left at the end of the day, inventory, purchasing by supplier, bills to pay, and the cost of each dish.
+- **[The program that ties it all together](restaurante)**: starts the system, opens a demo with made-up activity, and backs up your data when you tell it to.
+
+**What comes with it**
+
+- **[Example restaurant profile](exemplos/restaurante.json)**: includes made-up tables, dishes, recipes, inventory, and suppliers for you to replace with your own.
+- **[Playbook](PLAYBOOK.en.md)**: teaches you how to build the system from scratch, step by step, with ready-made prompts for your AI and ways to check the results.
+- **[Supporting texts](docs)**: explain the settings, the math behind the 10% discount, the systems on the market, and the plan for versions 2 and 3.
+- **[Tests and simulated camera](tests)**: check the system’s rules and show table alerts using a fake camera; the real one is still planned.
+
 ---
 
 ## Technical setup

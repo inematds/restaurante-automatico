@@ -22,6 +22,28 @@ Pega esto en Claude Code o Codex:
 Lee el repositorio https://github.com/inematds/restaurante-automatico (README, docs/PLANO.md, docs/VERSOES.md y docs/CONFIGURAR.md). Explícame en palabras sencillas qué hace, qué no hace y si me sirve para mi restaurante. No instales ni cambies nada hasta que te diga que sí. Cuando te diga que sí, descárgalo en una carpeta mía, ejecuta las pruebas, inicia la demostración y muéstrame cada pantalla. Después pregúntame por las mesas, los platos, las recetas y los proveedores, y completa la configuración conmigo.
 ```
 
+## Qué incluye el kit
+
+Este kit te ayuda a que el pedido hecho en el celular del cliente llegue solo a la cocina, a la cuenta y al inventario de tu restaurante, sin que nadie tenga que volver a escribirlo. Para eso, recibes lo siguiente:
+
+**El sistema del restaurante**
+
+- **[Entrada y fila](web/entrada.js)**: recibe al cliente con el QR de la entrada, le indica la mesa disponible o le guarda el turno en la fila y le avisa en la página abierta.
+- **[Pedido y cuenta en el celular](web/mesa.js)**: muestra el menú, envía el pedido a la cocina, divide la cuenta y genera el código Pix para pagar.
+- **[Pantalla de la cocina](web/cozinha.js)**: muestra los pedidos por mesa, con indicaciones y minutos de espera, y marca los que van con retraso.
+- **[Pantalla del salón](web/salao.js)**: muestra qué llevar, quién llamó, la fila y las mesas por limpiar; también registra el pedido de quien no usa celular.
+- **[Pantalla de la caja](web/caixa.js)**: muestra las cuentas abiertas y los pagos por Pix por verificar en el banco, registra tarjeta y efectivo y recuerda las facturas fiscales que hay que emitir por separado.
+- **[Panel del gerente](web/painel.js)**: muestra los pedidos por etapa, los retrasos, las mesas y los avisos, con sonido mientras la página está abierta.
+- **[Gestión del dueño](web/gestao.js)**: muestra cuánto quedó al cierre del día, el inventario, las compras por proveedor, las cuentas por pagar y el costo de cada plato.
+- **[Programa que conecta todo](restaurante)**: inicia el sistema, abre una demostración con movimiento inventado y copia los datos cuando se lo pides.
+
+**Lo que viene incluido**
+
+- **[Ficha del restaurante de ejemplo](exemplos/restaurante.json)**: trae mesas, platos, recetas, inventario y proveedores inventados, para que los cambies por los tuyos.
+- **[Playbook](PLAYBOOK.es.md)**: enseña a construir el sistema desde cero, paso a paso, con instrucciones listas para tu IA y cómo verificar el resultado.
+- **[Textos de apoyo](docs)**: explican los ajustes, el cálculo del 10% de descuento, los sistemas del mercado y el plan de las versiones 2 y 3.
+- **[Pruebas y cámara simulada](tests)**: verifican las reglas del sistema y muestran los avisos de mesa con una cámara simulada; la real está prevista para más adelante.
+
 ---
 
 ## Instalación técnica

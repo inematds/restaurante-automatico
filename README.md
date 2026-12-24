@@ -22,6 +22,28 @@ Cole no Claude Code ou no Codex:
 Leia o repositório https://github.com/inematds/restaurante-automatico (README, docs/PLANO.md, docs/VERSOES.md e docs/CONFIGURAR.md). Explique em linguagem simples o que ele faz, o que não faz e se serve para o meu restaurante. Não instale nem mude nada antes do meu sim. Com o meu sim, baixe numa pasta minha, rode os testes, ligue a demonstração e me mostre cada tela. Depois me pergunte as mesas, os pratos, as receitas e os fornecedores e preencha a configuração comigo.
 ```
 
+## O que vem no kit
+
+Este kit serve para o pedido feito no celular do cliente chegar sozinho à cozinha, à conta e ao estoque do seu restaurante, sem ninguém digitar de novo. Para isso, você recebe:
+
+**O sistema do restaurante**
+
+- **[Entrada e fila](web/entrada.js)**: recebe o cliente pelo QR da porta, indica a mesa livre ou guarda a vez na fila e avisa na página aberta.
+- **[Pedido e conta no celular](web/mesa.js)**: mostra o cardápio, manda o pedido à cozinha, divide a conta e gera o código Pix para pagar.
+- **[Tela da cozinha](web/cozinha.js)**: mostra os pedidos por mesa, com observações e minutos de espera, e marca os atrasados.
+- **[Tela do salão](web/salao.js)**: mostra o que levar, quem chamou, a fila e as mesas a limpar; também lança pedido de quem não usa celular.
+- **[Tela do caixa](web/caixa.js)**: lista contas abertas e Pix a conferir no banco, registra cartão e dinheiro e lembra as notas a emitir por fora.
+- **[Painel do gerente](web/painel.js)**: mostra os pedidos por etapa, os atrasos, as mesas e os avisos, com som enquanto a página está aberta.
+- **[Gestão do dono](web/gestao.js)**: mostra a sobra do dia, o estoque, as compras por fornecedor, as contas a pagar e o custo de cada prato.
+- **[Programa que liga tudo](restaurante)**: liga o sistema, abre uma demonstração com movimento inventado e copia os dados quando você manda.
+
+**O que vem junto**
+
+- **[Ficha da casa de exemplo](exemplos/restaurante.json)**: traz mesas, pratos, receitas, estoque e fornecedores inventados, para você trocar pelos seus.
+- **[Playbook](PLAYBOOK.md)**: ensina a construir o sistema do zero, passo a passo, com pedidos prontos para a sua IA e como conferir.
+- **[Textos de apoio](docs)**: explicam os ajustes, a conta dos 10% de desconto, os sistemas do mercado e o plano das versões 2 e 3.
+- **[Testes e câmera simulada](tests)**: conferem as regras do sistema e mostram os avisos de mesa com uma câmera de mentira; a real é plano.
+
 ---
 
 ## Instalação técnica
