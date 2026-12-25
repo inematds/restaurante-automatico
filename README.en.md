@@ -22,6 +22,14 @@ Paste this into Claude Code or Codex:
 Read the repository at https://github.com/inematds/restaurante-automatico (README, docs/PLANO.md, docs/VERSOES.md, and docs/CONFIGURAR.md). Explain in plain language what it does, what it doesn't do, and whether it's a good fit for my restaurant. Don't install or change anything until I say yes. Once I approve, download it to a folder on my computer, run the tests, start the demo, and walk me through each screen. Then ask me about my tables, menu items, recipes, and suppliers, and fill out the configuration with me.
 ```
 
+## How much it costs
+
+The guide and the kit are free, and the system doesn’t charge per order. To install it, you use Claude Code or Codex, which may require a subscription. You also need a computer you can leave running. Opening it to customers may come with hosting and web address costs: check the price on the official website.
+
+- **🧠 AI:** Explains the kit, helps you install it, and fills in tables, dishes, and recipes with you. This uses up your plan’s limit. Once it’s set up, the system doesn’t use AI.
+- **⚙️ Software, no AI:** The waitlist, orders, kitchen, check, Pix code, inventory, and data backup run on your computer with Python, without using AI.
+- **🔌 External service:** None are required. Pix notifications from the bank and a connection to the reservation system are optional. Check with your bank to see if it charges for the notification.
+
 ## What’s in the kit
 
 This kit helps you get orders placed on customers’ phones straight to the kitchen, the check, and your restaurant’s inventory, without anyone typing them in again. Here’s what you get:

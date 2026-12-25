@@ -22,6 +22,14 @@ Cole no Claude Code ou no Codex:
 Leia o repositório https://github.com/inematds/restaurante-automatico (README, docs/PLANO.md, docs/VERSOES.md e docs/CONFIGURAR.md). Explique em linguagem simples o que ele faz, o que não faz e se serve para o meu restaurante. Não instale nem mude nada antes do meu sim. Com o meu sim, baixe numa pasta minha, rode os testes, ligue a demonstração e me mostre cada tela. Depois me pergunte as mesas, os pratos, as receitas e os fornecedores e preencha a configuração comigo.
 ```
 
+## Quanto custa
+
+O guia e o kit são gratuitos, e o sistema não cobra por pedido. Para instalar, você usa o Claude Code ou o Codex, que podem exigir assinatura. Precisa também de um computador ligado. Abrir para os clientes pode ter custo de servidor e endereço: confira o preço no site oficial.
+
+- **🧠 IA:** Explica o kit, ajuda a instalar e preenche mesas, pratos e receitas com você. Isso gasta o limite do seu plano. Depois de pronto, o sistema não usa IA.
+- **⚙️ Programa, sem IA:** Fila, pedidos, cozinha, conta, código Pix, estoque e cópia dos dados rodam no seu computador com Python, sem gastar IA.
+- **🔌 Serviço externo:** Nenhuma é obrigatória. Aviso de Pix do banco e ligação com o sistema de reservas são opcionais. Veja com o banco se ele cobra pelo aviso.
+
 ## O que vem no kit
 
 Este kit serve para o pedido feito no celular do cliente chegar sozinho à cozinha, à conta e ao estoque do seu restaurante, sem ninguém digitar de novo. Para isso, você recebe:
